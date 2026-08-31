@@ -1,0 +1,71 @@
+{
+  "by_event_count": [
+    {
+      "target_events": 10000,
+      "actual_events": 10002,
+      "journal_bytes": 203543,
+      "journal_sha256": "1d40de5d30ec020a0a8e833fd5569be1f9bc3ed05a1d4b53c2ce4895b1629d4c",
+      "fingerprint": 2888010826422259133,
+      "fingerprint_repeat_match": true,
+      "mismatches": 0,
+      "wall_sec": 0.000734402,
+      "events_per_sec": 13619243.956307309,
+      "virt_span_ns": 249875000,
+      "virt_span_hours": 0.00006940972222222223
+    },
+    {
+      "target_events": 100000,
+      "actual_events": 100002,
+      "journal_bytes": 2094253,
+      "journal_sha256": "c22bb09b4c8794050ac8144d54d72d83f2f0e5f309cc28be4f49b09c54983b84",
+      "fingerprint": 17911716123386527539,
+      "fingerprint_repeat_match": true,
+      "mismatches": 0,
+      "wall_sec": 0.007491883,
+      "events_per_sec": 13348046.145408303,
+      "virt_span_ns": 2499875000,
+      "virt_span_hours": 0.0006944097222222221
+    },
+    {
+      "target_events": 250000,
+      "actual_events": 250002,
+      "journal_bytes": 5253909,
+      "journal_sha256": "659bff054917985cfeb4dd7c382aaf588b121a6cda6b8ed8ea0522a5a8b09106",
+      "fingerprint": 16005911558493485696,
+      "fingerprint_repeat_match": true,
+      "mismatches": 0,
+      "wall_sec": 0.022240754,
+      "events_per_sec": 11240716.029681368,
+      "virt_span_ns": 6249875000,
+      "virt_span_hours": 0.001736076388888889
+    },
+    {
+      "target_events": 1000000,
+      "actual_events": 1000002,
+      "journal_bytes": 21233435,
+      "journal_sha256": "65952b7e40d6deff0b75e9299115ea8ceb05e98b70829a5bea962d27ac2d5874",
+      "fingerprint": 17057218144393693171,
+      "fingerprint_repeat_match": true,
+      "mismatches": 0,
+      "wall_sec": 0.086969048,
+      "events_per_sec": 11498366.637289166,
+      "virt_span_ns": 24999875000,
+      "virt_span_hours": 0.0069444097222222225
+    }
+  ],
+  "virtual_48h_reference": {
+    "description": "Synthetic journal: 8 agents, 48 virtual hours, 1 tick / 30 virtual seconds. Not a live 48-hour workload.",
+    "agents": 8,
+    "virt_hours": 47.998958333333334,
+    "tick_every_sec": 30,
+    "events": 233282,
+    "wall_sec": 0.019771424,
+    "events_per_sec": 11798947.814785622
+  },
+  "notes": [
+    "Replay walks a postcard journal in Inject mode. It does not re-execute Wasm or call a model.",
+    "Virtual-time span is a field in the journal, not wall time of a live session.",
+    "Do not describe this as 'replayed a 48-hour session in X seconds' without saying the timeline is synthetic and sleeps are skipped.",
+    "A defensible headline is event count, journal size, events/sec, and checksum match."
+  ]
+}

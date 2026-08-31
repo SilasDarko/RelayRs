@@ -1,0 +1,98 @@
+{
+  "storage": {
+    "path_probed": "/workspace/.relayrs/bench-cold",
+    "mount_point": "/",
+    "fs_type": "overlay",
+    "source": "overlay",
+    "rotational": null,
+    "block_device": null,
+    "device_model": null,
+    "classified_as": "overlay"
+  },
+  "storage_is_nvme": false,
+  "storage_label": "overlay",
+  "dram_hit": {
+    "name": "DRAM hit",
+    "what": "repeated get() of a core block that never leaves DRAM.",
+    "count": 8000,
+    "latencies": {
+      "count": 8000,
+      "p50_ns": 111,
+      "p95_ns": 114,
+      "p99_ns": 130,
+      "mean_ns": 113.19050000000001,
+      "min_ns": 107,
+      "max_ns": 9487
+    },
+    "ops_per_sec": 8834663.686440116
+  },
+  "cold_sequential": {
+    "name": "filesystem sequential cold get",
+    "what": "get() of archival blocks in insert order. Each call reads the cold log and promotes into DRAM (and may evict under quota).",
+    "count": 256,
+    "latencies": {
+      "count": 256,
+      "p50_ns": 52191,
+      "p95_ns": 55807,
+      "p99_ns": 75519,
+      "mean_ns": 48003.3125,
+      "min_ns": 8456,
+      "max_ns": 106431
+    },
+    "ops_per_sec": 20813.617309124493
+  },
+  "cold_random": {
+    "name": "filesystem random cold get",
+    "what": "get() of archival blocks in shuffled order on a fresh cold log.",
+    "count": 256,
+    "latencies": {
+      "count": 256,
+      "p50_ns": 51999,
+      "p95_ns": 54175,
+      "p99_ns": 126591,
+      "mean_ns": 48362.609375,
+      "min_ns": 8592,
+      "max_ns": 165247
+    },
+    "ops_per_sec": 20657.762525463113
+  },
+  "promote": {
+    "name": "promotion cold→hot",
+    "what": "insert archival then get(); the get() is the promotion.",
+    "count": 128,
+    "latencies": {
+      "count": 128,
+      "p50_ns": 10895,
+      "p95_ns": 58623,
+      "p99_ns": 60095,
+      "mean_ns": 23613.625,
+      "min_ns": 9680,
+      "max_ns": 60415
+    },
+    "ops_per_sec": 14255.261165850943
+  },
+  "evict": {
+    "name": "admit-hot under quota (eviction path)",
+    "what": "insert 1 KiB recall blocks against a 32 KiB hot quota. After the working set fills, each insert evicts to the cold log.",
+    "count": 256,
+    "latencies": {
+      "count": 256,
+      "p50_ns": 56479,
+      "p95_ns": 191103,
+      "p99_ns": 195327,
+      "mean_ns": 71365.4375,
+      "min_ns": 47424,
+      "max_ns": 197503
+    },
+    "ops_per_sec": 14003.422633414737
+  },
+  "promotions": 384,
+  "evictions": 609,
+  "hot_bytes": 32768,
+  "cold_bytes": 821688,
+  "notes": [
+    "Cold tier path was classified as `overlay`, not assumed to be NVMe.",
+    "fsync is off (ContextConfig default for benches), so persist latency is buffered writes.",
+    "Sequential/random cold gets include promotion into DRAM and possible eviction; they are not raw pread() microbenchmarks."
+  ]
+}

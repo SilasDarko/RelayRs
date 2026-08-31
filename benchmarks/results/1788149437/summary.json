@@ -1,0 +1,789 @@
+{
+  "artifacts_dir": "benchmarks/results/1788149437",
+  "environment": {
+    "timestamp_utc": "1788149437",
+    "git_sha": "c30af5001afb64c5476fa10b2d3be5c4e117698a",
+    "os": "Ubuntu 24.04.4 LTS",
+    "kernel": "6.12.94+",
+    "cpu_model": ": Intel(R) Xeon(R) Processor",
+    "logical_cpus": 4,
+    "physical_cpus": 1,
+    "ram_bytes": 16791945216,
+    "storage": {
+      "path_probed": "/workspace",
+      "mount_point": "/",
+      "fs_type": "overlay",
+      "source": "overlay",
+      "rotational": null,
+      "block_device": null,
+      "device_model": null,
+      "classified_as": "overlay"
+    },
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "wasmtime": "26.0.1",
+    "relayrs": "0.1.0",
+    "build_profile": "release",
+    "debug_assertions": false
+  },
+  "wasmtime": {
+    "wasmtime_version": "26.0.1",
+    "module_wat_bytes": 459,
+    "module_wasm_bytes": 189,
+    "pooling": {
+      "enabled_for_pooled_path": true,
+      "pool_instances": 128,
+      "memory_limit_bytes": 2097152,
+      "fuel": 5000000
+    },
+    "warmup": {
+      "compile_instantiate_warmup": 4,
+      "instantiate_only_warmup": 64,
+      "pooled_warmup": 64
+    },
+    "compile_instantiate": {
+      "name": "compile+instantiate",
+      "what": "new Engine (on-demand), Module::new from wasm bytes, Linker, Store, instantiate, call export `run`",
+      "iters": 80,
+      "latencies": {
+        "count": 80,
+        "p50_ns": 421375,
+        "p95_ns": 468735,
+        "p99_ns": 545791,
+        "mean_ns": 427652.80000000005,
+        "min_ns": 396800,
+        "max_ns": 545791
+      }
+    },
+    "instantiate_only": {
+      "name": "instantiate-only",
+      "what": "Engine+Module already compiled (pooling off). New Store, instantiate, call export `run`",
+      "iters": 2000,
+      "latencies": {
+        "count": 2000,
+        "p50_ns": 10287,
+        "p95_ns": 22879,
+        "p99_ns": 29263,
+        "mean_ns": 12450.597999999998,
+        "min_ns": 9296,
+        "max_ns": 784383
+      }
+    },
+    "pooled_instance_startup": {
+      "name": "pooled-instance startup",
+      "what": "Pooling allocator Engine+Module already compiled. New Store, instantiate from pool, call export `run`. This is NOT a cold start.",
+      "iters": 2000,
+      "latencies": {
+        "count": 2000,
+        "p50_ns": 5007,
+        "p95_ns": 5167,
+        "p99_ns": 6815,
+        "mean_ns": 5809.772999999999,
+        "min_ns": 4832,
+        "max_ns": 1466367
+      }
+    }
+  },
+  "transport": {
+    "resume_metric_refers_to": "Previously published ~638 ns p50 / ~3.07M msgs/s were same-process-thread SPSC ring figures at 64-byte payload on a busy-poll pair. They were not cross-process and not socket-comparable without labels.",
+    "payloads": [
+      {
+        "payload_bytes": 8,
+        "shm_same_process": {
+          "process_model": "same-process threads, anonymous mmap SPSC ring",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 539,
+            "p95_ns": 9271,
+            "p99_ns": 10327,
+            "mean_ns": 1226.6499500000016,
+            "min_ns": 274,
+            "max_ns": 607231
+          },
+          "rtt": {
+            "count": 20000,
+            "p50_ns": 1095,
+            "p95_ns": 1187,
+            "p99_ns": 1241,
+            "mean_ns": 1107.1567000000011,
+            "min_ns": 744,
+            "max_ns": 128319
+          },
+          "msgs_per_sec": 3019085.7435718393,
+          "mib_per_sec": 23.03379626138183,
+          "producer_cpu_pct": 153.99474693119268,
+          "consumer_cpu_pct": 0.0,
+          "error": null
+        },
+        "shm_cross_process": {
+          "process_model": "cross-process, file-backed mmap SPSC ring",
+          "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 564,
+            "p95_ns": 312831,
+            "p99_ns": 380671,
+            "mean_ns": 32256.49135000006,
+            "min_ns": 199,
+            "max_ns": 400127
+          },
+          "rtt": null,
+          "msgs_per_sec": 3555133.9956666473,
+          "mib_per_sec": 27.12351986440008,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        },
+        "socket_same_process": {
+          "process_model": "same-process threads, UnixStream::pair + postcard",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 10000,
+            "p50_ns": 14663,
+            "p95_ns": 40351,
+            "p99_ns": 312319,
+            "mean_ns": 25694.999000000014,
+            "min_ns": 7212,
+            "max_ns": 575999
+          },
+          "rtt": {
+            "count": 10000,
+            "p50_ns": 8295,
+            "p95_ns": 11447,
+            "p99_ns": 13359,
+            "mean_ns": 9221.045,
+            "min_ns": 7244,
+            "max_ns": 357631
+          },
+          "msgs_per_sec": 519628.876302555,
+          "mib_per_sec": 3.964453707142296,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        }
+      },
+      {
+        "payload_bytes": 64,
+        "shm_same_process": {
+          "process_model": "same-process threads, anonymous mmap SPSC ring",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 699,
+            "p95_ns": 3937,
+            "p99_ns": 19471,
+            "mean_ns": 1322.72385,
+            "min_ns": 351,
+            "max_ns": 31663
+          },
+          "rtt": {
+            "count": 20000,
+            "p50_ns": 1085,
+            "p95_ns": 1239,
+            "p99_ns": 1331,
+            "mean_ns": 1091.3762000000004,
+            "min_ns": 758,
+            "max_ns": 21567
+          },
+          "msgs_per_sec": 2732434.866718156,
+          "mib_per_sec": 166.77458903309056,
+          "producer_cpu_pct": 134.36025774059522,
+          "consumer_cpu_pct": 0.0,
+          "error": null
+        },
+        "shm_cross_process": {
+          "process_model": "cross-process, file-backed mmap SPSC ring",
+          "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 662,
+            "p95_ns": 361215,
+            "p99_ns": 486655,
+            "mean_ns": 34843.037499999984,
+            "min_ns": 246,
+            "max_ns": 518655
+          },
+          "rtt": null,
+          "msgs_per_sec": 2664508.76983094,
+          "mib_per_sec": 162.6287090961267,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        },
+        "socket_same_process": {
+          "process_model": "same-process threads, UnixStream::pair + postcard",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 10000,
+            "p50_ns": 5815,
+            "p95_ns": 84287,
+            "p99_ns": 211583,
+            "mean_ns": 14933.776999999991,
+            "min_ns": 2752,
+            "max_ns": 513535
+          },
+          "rtt": {
+            "count": 10000,
+            "p50_ns": 10527,
+            "p95_ns": 13703,
+            "p99_ns": 14071,
+            "mean_ns": 10617.124400000002,
+            "min_ns": 7768,
+            "max_ns": 350463
+          },
+          "msgs_per_sec": 494023.24127726106,
+          "mib_per_sec": 30.152785722489078,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        }
+      },
+      {
+        "payload_bytes": 256,
+        "shm_same_process": {
+          "process_model": "same-process threads, anonymous mmap SPSC ring",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 699,
+            "p95_ns": 823,
+            "p99_ns": 1959,
+            "mean_ns": 738.1051499999998,
+            "min_ns": 412,
+            "max_ns": 13183
+          },
+          "rtt": {
+            "count": 20000,
+            "p50_ns": 1068,
+            "p95_ns": 1235,
+            "p99_ns": 1308,
+            "mean_ns": 1077.5482000000002,
+            "min_ns": 714,
+            "max_ns": 46335
+          },
+          "msgs_per_sec": 2688495.240696648,
+          "mib_per_sec": 656.3709083732051,
+          "producer_cpu_pct": 108.00725851980157,
+          "consumer_cpu_pct": 0.0,
+          "error": null
+        },
+        "shm_cross_process": {
+          "process_model": "cross-process, file-backed mmap SPSC ring",
+          "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 87423,
+            "p95_ns": 520703,
+            "p99_ns": 750079,
+            "mean_ns": 128849.1637000001,
+            "min_ns": 389,
+            "max_ns": 809983
+          },
+          "rtt": null,
+          "msgs_per_sec": 3250690.487293132,
+          "mib_per_sec": 793.6256072492998,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        },
+        "socket_same_process": {
+          "process_model": "same-process threads, UnixStream::pair + postcard",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 10000,
+            "p50_ns": 5479,
+            "p95_ns": 16831,
+            "p99_ns": 188031,
+            "mean_ns": 9573.606200000002,
+            "min_ns": 3178,
+            "max_ns": 253055
+          },
+          "rtt": {
+            "count": 10000,
+            "p50_ns": 13775,
+            "p95_ns": 14391,
+            "p99_ns": 15671,
+            "mean_ns": 13755.317200000005,
+            "min_ns": 8600,
+            "max_ns": 1317887
+          },
+          "msgs_per_sec": 467006.1970527102,
+          "mib_per_sec": 114.01518482732183,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        }
+      },
+      {
+        "payload_bytes": 1024,
+        "shm_same_process": {
+          "process_model": "same-process threads, anonymous mmap SPSC ring",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 799,
+            "p95_ns": 9271,
+            "p99_ns": 12015,
+            "mean_ns": 1863.4597,
+            "min_ns": 487,
+            "max_ns": 14823
+          },
+          "rtt": {
+            "count": 20000,
+            "p50_ns": 1372,
+            "p95_ns": 1559,
+            "p99_ns": 1645,
+            "mean_ns": 1380.6421500000026,
+            "min_ns": 1018,
+            "max_ns": 25423
+          },
+          "msgs_per_sec": 2724140.798567893,
+          "mib_per_sec": 2660.293748601458,
+          "producer_cpu_pct": 92.16660367079305,
+          "consumer_cpu_pct": 0.0,
+          "error": null
+        },
+        "shm_cross_process": {
+          "process_model": "cross-process, file-backed mmap SPSC ring",
+          "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 812,
+            "p95_ns": 476671,
+            "p99_ns": 714751,
+            "mean_ns": 64851.83445000006,
+            "min_ns": 504,
+            "max_ns": 791551
+          },
+          "rtt": null,
+          "msgs_per_sec": 2399825.2927186904,
+          "mib_per_sec": 2343.579387420596,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        },
+        "socket_same_process": {
+          "process_model": "same-process threads, UnixStream::pair + postcard",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 10000,
+            "p50_ns": 5839,
+            "p95_ns": 8391,
+            "p99_ns": 26479,
+            "mean_ns": 7729.603100000002,
+            "min_ns": 3774,
+            "max_ns": 218495
+          },
+          "rtt": {
+            "count": 10000,
+            "p50_ns": 15823,
+            "p95_ns": 16671,
+            "p99_ns": 18911,
+            "mean_ns": 16095.3688,
+            "min_ns": 13968,
+            "max_ns": 364287
+          },
+          "msgs_per_sec": 360108.6621963199,
+          "mib_per_sec": 351.66861542609365,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        }
+      },
+      {
+        "payload_bytes": 4096,
+        "shm_same_process": {
+          "process_model": "same-process threads, anonymous mmap SPSC ring",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 118015,
+            "p95_ns": 138495,
+            "p99_ns": 141183,
+            "mean_ns": 99914.01259999999,
+            "min_ns": 1091,
+            "max_ns": 142335
+          },
+          "rtt": {
+            "count": 20000,
+            "p50_ns": 1827,
+            "p95_ns": 2157,
+            "p99_ns": 2403,
+            "mean_ns": 1874.8602999999991,
+            "min_ns": 1488,
+            "max_ns": 79039
+          },
+          "msgs_per_sec": 1700588.5233080976,
+          "mib_per_sec": 6642.923919172256,
+          "producer_cpu_pct": 0.0,
+          "consumer_cpu_pct": 0.0,
+          "error": null
+        },
+        "shm_cross_process": {
+          "process_model": "cross-process, file-backed mmap SPSC ring",
+          "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+          "one_way": {
+            "count": 20000,
+            "p50_ns": 194687,
+            "p95_ns": 811007,
+            "p99_ns": 1140735,
+            "mean_ns": 277757.61119999975,
+            "min_ns": 117824,
+            "max_ns": 1169407
+          },
+          "rtt": null,
+          "msgs_per_sec": 2107072.5787470965,
+          "mib_per_sec": 8230.752260730846,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        },
+        "socket_same_process": {
+          "process_model": "same-process threads, UnixStream::pair + postcard",
+          "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+          "one_way": {
+            "count": 10000,
+            "p50_ns": 12311,
+            "p95_ns": 29663,
+            "p99_ns": 215679,
+            "mean_ns": 20827.676999999996,
+            "min_ns": 7764,
+            "max_ns": 660479
+          },
+          "rtt": {
+            "count": 10000,
+            "p50_ns": 24287,
+            "p95_ns": 24783,
+            "p99_ns": 27871,
+            "mean_ns": 24714.26399999998,
+            "min_ns": 23328,
+            "max_ns": 392191
+          },
+          "msgs_per_sec": 213651.5973220013,
+          "mib_per_sec": 834.5765520390676,
+          "producer_cpu_pct": null,
+          "consumer_cpu_pct": null,
+          "error": null
+        }
+      }
+    ],
+    "notes": [
+      "Shared-memory one-way latency uses a TSC timestamp in the payload (quanta). It is not an RTT.",
+      "Unix-socket RTT is a ping-pong; Unix-socket one-way uses the same timestamp method as shm.",
+      "Do not compare shm one-way nanoseconds to socket RTT.",
+      "Producer/consumer threads busy-poll (spin_loop). CPU% near 100 per thread is expected.",
+      "Throughput window is 400 ms of busy-poll SPSC traffic."
+    ]
+  },
+  "memory": {
+    "working_set": {
+      "name": "light (original resume bench)",
+      "core_bytes": 1024,
+      "recall_blocks": 8,
+      "recall_block_bytes": 4096,
+      "archival_blocks": 1,
+      "archival_block_bytes": 8192,
+      "logical_bytes_per_agent": 41984,
+      "hot_quota_per_agent_bytes": 262144,
+      "ticks": 2,
+      "forces_tiering": false
+    },
+    "scale": [
+      {
+        "agents": 1,
+        "working_set": "light (original resume bench)",
+        "rss_bytes": 14180352,
+        "rss_before_bootstrap_bytes": 10723328,
+        "per_agent_rss_bytes": 14180352,
+        "logical_context_bytes": 41984,
+        "dram_resident_bytes": 41989,
+        "filesystem_resident_bytes": 8200,
+        "promotions": 1,
+        "evictions": 0,
+        "retrievals": 1,
+        "runtime_duration_ns": 640944,
+        "oom": false,
+        "tiering_activated": true
+      },
+      {
+        "agents": 8,
+        "working_set": "light (original resume bench)",
+        "rss_bytes": 22290432,
+        "rss_before_bootstrap_bytes": 10792960,
+        "per_agent_rss_bytes": 2786304,
+        "logical_context_bytes": 335872,
+        "dram_resident_bytes": 335936,
+        "filesystem_resident_bytes": 65600,
+        "promotions": 8,
+        "evictions": 0,
+        "retrievals": 8,
+        "runtime_duration_ns": 1724645,
+        "oom": false,
+        "tiering_activated": true
+      },
+      {
+        "agents": 16,
+        "working_set": "light (original resume bench)",
+        "rss_bytes": 31059968,
+        "rss_before_bootstrap_bytes": 10792960,
+        "per_agent_rss_bytes": 1941248,
+        "logical_context_bytes": 671744,
+        "dram_resident_bytes": 671872,
+        "filesystem_resident_bytes": 131207,
+        "promotions": 16,
+        "evictions": 0,
+        "retrievals": 16,
+        "runtime_duration_ns": 2820301,
+        "oom": false,
+        "tiering_activated": true
+      },
+      {
+        "agents": 32,
+        "working_set": "light (original resume bench)",
+        "rss_bytes": 48615424,
+        "rss_before_bootstrap_bytes": 11071488,
+        "per_agent_rss_bytes": 1519232,
+        "logical_context_bytes": 1343488,
+        "dram_resident_bytes": 1343760,
+        "filesystem_resident_bytes": 262423,
+        "promotions": 32,
+        "evictions": 0,
+        "retrievals": 32,
+        "runtime_duration_ns": 5062167,
+        "oom": false,
+        "tiering_activated": true
+      },
+      {
+        "agents": 64,
+        "working_set": "light (original resume bench)",
+        "rss_bytes": 83718144,
+        "rss_before_bootstrap_bytes": 11071488,
+        "per_agent_rss_bytes": 1308096,
+        "logical_context_bytes": 2686976,
+        "dram_resident_bytes": 2687530,
+        "filesystem_resident_bytes": 524855,
+        "promotions": 64,
+        "evictions": 0,
+        "retrievals": 64,
+        "runtime_duration_ns": 9466761,
+        "oom": false,
+        "tiering_activated": true
+      }
+    ],
+    "stress": {
+      "agents": 64,
+      "working_set": "tiering-stress",
+      "rss_bytes": 82231296,
+      "rss_before_bootstrap_bytes": 11124736,
+      "per_agent_rss_bytes": 1284864,
+      "logical_context_bytes": 14942208,
+      "dram_resident_bytes": 786986,
+      "filesystem_resident_bytes": 31457847,
+      "promotions": 4224,
+      "evictions": 7168,
+      "retrievals": 128,
+      "runtime_duration_ns": 113007406,
+      "oom": false,
+      "tiering_activated": true
+    },
+    "notes": [
+      "RSS includes the Wasmtime engine, journal, and mesh — it is not 64× context bytes.",
+      "The original 80 MiB / 64 agents figure was the light working set (~41 KiB logical/agent, 256 KiB hot quota). Archival starts cold; recall fits in DRAM, so tiering barely activates.",
+      "Do not describe the light run as '64 full-context agents'.",
+      "The stress row uses a 16 KiB hot quota and ~164 KiB logical/agent so eviction/promotion must run.",
+      "filesystem-resident bytes are the cold-tier index size; promoted blocks remain in the cold log, so hot+cold can double-count."
+    ]
+  },
+  "tiering": {
+    "storage": {
+      "path_probed": "/workspace/.relayrs/bench-cold",
+      "mount_point": "/",
+      "fs_type": "overlay",
+      "source": "overlay",
+      "rotational": null,
+      "block_device": null,
+      "device_model": null,
+      "classified_as": "overlay"
+    },
+    "storage_is_nvme": false,
+    "storage_label": "overlay",
+    "dram_hit": {
+      "name": "DRAM hit",
+      "what": "repeated get() of a core block that never leaves DRAM.",
+      "count": 8000,
+      "latencies": {
+        "count": 8000,
+        "p50_ns": 111,
+        "p95_ns": 114,
+        "p99_ns": 130,
+        "mean_ns": 113.19050000000001,
+        "min_ns": 107,
+        "max_ns": 9487
+      },
+      "ops_per_sec": 8834663.686440116
+    },
+    "cold_sequential": {
+      "name": "filesystem sequential cold get",
+      "what": "get() of archival blocks in insert order. Each call reads the cold log and promotes into DRAM (and may evict under quota).",
+      "count": 256,
+      "latencies": {
+        "count": 256,
+        "p50_ns": 52191,
+        "p95_ns": 55807,
+        "p99_ns": 75519,
+        "mean_ns": 48003.3125,
+        "min_ns": 8456,
+        "max_ns": 106431
+      },
+      "ops_per_sec": 20813.617309124493
+    },
+    "cold_random": {
+      "name": "filesystem random cold get",
+      "what": "get() of archival blocks in shuffled order on a fresh cold log.",
+      "count": 256,
+      "latencies": {
+        "count": 256,
+        "p50_ns": 51999,
+        "p95_ns": 54175,
+        "p99_ns": 126591,
+        "mean_ns": 48362.609375,
+        "min_ns": 8592,
+        "max_ns": 165247
+      },
+      "ops_per_sec": 20657.762525463113
+    },
+    "promote": {
+      "name": "promotion cold→hot",
+      "what": "insert archival then get(); the get() is the promotion.",
+      "count": 128,
+      "latencies": {
+        "count": 128,
+        "p50_ns": 10895,
+        "p95_ns": 58623,
+        "p99_ns": 60095,
+        "mean_ns": 23613.625,
+        "min_ns": 9680,
+        "max_ns": 60415
+      },
+      "ops_per_sec": 14255.261165850943
+    },
+    "evict": {
+      "name": "admit-hot under quota (eviction path)",
+      "what": "insert 1 KiB recall blocks against a 32 KiB hot quota. After the working set fills, each insert evicts to the cold log.",
+      "count": 256,
+      "latencies": {
+        "count": 256,
+        "p50_ns": 56479,
+        "p95_ns": 191103,
+        "p99_ns": 195327,
+        "mean_ns": 71365.4375,
+        "min_ns": 47424,
+        "max_ns": 197503
+      },
+      "ops_per_sec": 14003.422633414737
+    },
+    "promotions": 384,
+    "evictions": 609,
+    "hot_bytes": 32768,
+    "cold_bytes": 821688,
+    "notes": [
+      "Cold tier path was classified as `overlay`, not assumed to be NVMe.",
+      "fsync is off (ContextConfig default for benches), so persist latency is buffered writes.",
+      "Sequential/random cold gets include promotion into DRAM and possible eviction; they are not raw pread() microbenchmarks."
+    ]
+  },
+  "replay": {
+    "by_event_count": [
+      {
+        "target_events": 10000,
+        "actual_events": 10002,
+        "journal_bytes": 203543,
+        "journal_sha256": "1d40de5d30ec020a0a8e833fd5569be1f9bc3ed05a1d4b53c2ce4895b1629d4c",
+        "fingerprint": 2888010826422259133,
+        "fingerprint_repeat_match": true,
+        "mismatches": 0,
+        "wall_sec": 0.000734402,
+        "events_per_sec": 13619243.956307309,
+        "virt_span_ns": 249875000,
+        "virt_span_hours": 0.00006940972222222223
+      },
+      {
+        "target_events": 100000,
+        "actual_events": 100002,
+        "journal_bytes": 2094253,
+        "journal_sha256": "c22bb09b4c8794050ac8144d54d72d83f2f0e5f309cc28be4f49b09c54983b84",
+        "fingerprint": 17911716123386527539,
+        "fingerprint_repeat_match": true,
+        "mismatches": 0,
+        "wall_sec": 0.007491883,
+        "events_per_sec": 13348046.145408303,
+        "virt_span_ns": 2499875000,
+        "virt_span_hours": 0.0006944097222222221
+      },
+      {
+        "target_events": 250000,
+        "actual_events": 250002,
+        "journal_bytes": 5253909,
+        "journal_sha256": "659bff054917985cfeb4dd7c382aaf588b121a6cda6b8ed8ea0522a5a8b09106",
+        "fingerprint": 16005911558493485696,
+        "fingerprint_repeat_match": true,
+        "mismatches": 0,
+        "wall_sec": 0.022240754,
+        "events_per_sec": 11240716.029681368,
+        "virt_span_ns": 6249875000,
+        "virt_span_hours": 0.001736076388888889
+      },
+      {
+        "target_events": 1000000,
+        "actual_events": 1000002,
+        "journal_bytes": 21233435,
+        "journal_sha256": "65952b7e40d6deff0b75e9299115ea8ceb05e98b70829a5bea962d27ac2d5874",
+        "fingerprint": 17057218144393693171,
+        "fingerprint_repeat_match": true,
+        "mismatches": 0,
+        "wall_sec": 0.086969048,
+        "events_per_sec": 11498366.637289166,
+        "virt_span_ns": 24999875000,
+        "virt_span_hours": 0.0069444097222222225
+      }
+    ],
+    "virtual_48h_reference": {
+      "description": "Synthetic journal: 8 agents, 48 virtual hours, 1 tick / 30 virtual seconds. Not a live 48-hour workload.",
+      "agents": 8,
+      "virt_hours": 47.998958333333334,
+      "tick_every_sec": 30,
+      "events": 233282,
+      "wall_sec": 0.019771424,
+      "events_per_sec": 11798947.814785622
+    },
+    "notes": [
+      "Replay walks a postcard journal in Inject mode. It does not re-execute Wasm or call a model.",
+      "Virtual-time span is a field in the journal, not wall time of a live session.",
+      "Do not describe this as 'replayed a 48-hour session in X seconds' without saying the timeline is synthetic and sleeps are skipped.",
+      "A defensible headline is event count, journal size, events/sec, and checksum match."
+    ]
+  },
+  "seccomp": {
+    "feature_compiled": true,
+    "deny_dangerous_compile_ok": true,
+    "allowlist_compile_ok": true,
+    "deny_dangerous_apply": {
+      "status": "applied",
+      "reason": "filter attached"
+    },
+    "allowlist_apply": {
+      "status": "applied",
+      "reason": "filter attached"
+    },
+    "enforcement": {
+      "filter_applied": true,
+      "allowed_write_succeeded": true,
+      "denied_unshare_blocked": true,
+      "unshare_errno": 1,
+      "unfiltered_unshare_rc": 0,
+      "unfiltered_unshare_errno": 0,
+      "notes": "deny_dangerous: write(2) succeeded, unshare(0) returned EPERM"
+    },
+    "claim_allowed": "seccomp-BPF deny_dangerous is attached and was observed to block unshare(0) while allowing write"
+  }
+}

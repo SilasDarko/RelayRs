@@ -1,0 +1,25 @@
+{
+  "timestamp_utc": "1788149437",
+  "git_sha": "c30af5001afb64c5476fa10b2d3be5c4e117698a",
+  "os": "Ubuntu 24.04.4 LTS",
+  "kernel": "6.12.94+",
+  "cpu_model": ": Intel(R) Xeon(R) Processor",
+  "logical_cpus": 4,
+  "physical_cpus": 1,
+  "ram_bytes": 16791945216,
+  "storage": {
+    "path_probed": "/workspace",
+    "mount_point": "/",
+    "fs_type": "overlay",
+    "source": "overlay",
+    "rotational": null,
+    "block_device": null,
+    "device_model": null,
+    "classified_as": "overlay"
+  },
+  "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "wasmtime": "26.0.1",
+  "relayrs": "0.1.0",
+  "build_profile": "release",
+  "debug_assertions": false
+}

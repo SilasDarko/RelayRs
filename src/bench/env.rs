@@ -108,7 +108,7 @@ fn cpu_model() -> String {
     };
     for line in text.lines() {
         if let Some(v) = line.strip_prefix("model name") {
-            return v.trim_start_matches(':').trim().to_string();
+            return v.trim_start_matches([':', '\t', ' ']).trim().to_string();
         }
     }
     "unknown".into()

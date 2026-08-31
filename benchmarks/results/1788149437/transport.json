@@ -1,0 +1,392 @@
+{
+  "resume_metric_refers_to": "Previously published ~638 ns p50 / ~3.07M msgs/s were same-process-thread SPSC ring figures at 64-byte payload on a busy-poll pair. They were not cross-process and not socket-comparable without labels.",
+  "payloads": [
+    {
+      "payload_bytes": 8,
+      "shm_same_process": {
+        "process_model": "same-process threads, anonymous mmap SPSC ring",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 539,
+          "p95_ns": 9271,
+          "p99_ns": 10327,
+          "mean_ns": 1226.6499500000016,
+          "min_ns": 274,
+          "max_ns": 607231
+        },
+        "rtt": {
+          "count": 20000,
+          "p50_ns": 1095,
+          "p95_ns": 1187,
+          "p99_ns": 1241,
+          "mean_ns": 1107.1567000000011,
+          "min_ns": 744,
+          "max_ns": 128319
+        },
+        "msgs_per_sec": 3019085.7435718393,
+        "mib_per_sec": 23.03379626138183,
+        "producer_cpu_pct": 153.99474693119268,
+        "consumer_cpu_pct": 0.0,
+        "error": null
+      },
+      "shm_cross_process": {
+        "process_model": "cross-process, file-backed mmap SPSC ring",
+        "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 564,
+          "p95_ns": 312831,
+          "p99_ns": 380671,
+          "mean_ns": 32256.49135000006,
+          "min_ns": 199,
+          "max_ns": 400127
+        },
+        "rtt": null,
+        "msgs_per_sec": 3555133.9956666473,
+        "mib_per_sec": 27.12351986440008,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      },
+      "socket_same_process": {
+        "process_model": "same-process threads, UnixStream::pair + postcard",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 10000,
+          "p50_ns": 14663,
+          "p95_ns": 40351,
+          "p99_ns": 312319,
+          "mean_ns": 25694.999000000014,
+          "min_ns": 7212,
+          "max_ns": 575999
+        },
+        "rtt": {
+          "count": 10000,
+          "p50_ns": 8295,
+          "p95_ns": 11447,
+          "p99_ns": 13359,
+          "mean_ns": 9221.045,
+          "min_ns": 7244,
+          "max_ns": 357631
+        },
+        "msgs_per_sec": 519628.876302555,
+        "mib_per_sec": 3.964453707142296,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      }
+    },
+    {
+      "payload_bytes": 64,
+      "shm_same_process": {
+        "process_model": "same-process threads, anonymous mmap SPSC ring",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 699,
+          "p95_ns": 3937,
+          "p99_ns": 19471,
+          "mean_ns": 1322.72385,
+          "min_ns": 351,
+          "max_ns": 31663
+        },
+        "rtt": {
+          "count": 20000,
+          "p50_ns": 1085,
+          "p95_ns": 1239,
+          "p99_ns": 1331,
+          "mean_ns": 1091.3762000000004,
+          "min_ns": 758,
+          "max_ns": 21567
+        },
+        "msgs_per_sec": 2732434.866718156,
+        "mib_per_sec": 166.77458903309056,
+        "producer_cpu_pct": 134.36025774059522,
+        "consumer_cpu_pct": 0.0,
+        "error": null
+      },
+      "shm_cross_process": {
+        "process_model": "cross-process, file-backed mmap SPSC ring",
+        "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 662,
+          "p95_ns": 361215,
+          "p99_ns": 486655,
+          "mean_ns": 34843.037499999984,
+          "min_ns": 246,
+          "max_ns": 518655
+        },
+        "rtt": null,
+        "msgs_per_sec": 2664508.76983094,
+        "mib_per_sec": 162.6287090961267,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      },
+      "socket_same_process": {
+        "process_model": "same-process threads, UnixStream::pair + postcard",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 10000,
+          "p50_ns": 5815,
+          "p95_ns": 84287,
+          "p99_ns": 211583,
+          "mean_ns": 14933.776999999991,
+          "min_ns": 2752,
+          "max_ns": 513535
+        },
+        "rtt": {
+          "count": 10000,
+          "p50_ns": 10527,
+          "p95_ns": 13703,
+          "p99_ns": 14071,
+          "mean_ns": 10617.124400000002,
+          "min_ns": 7768,
+          "max_ns": 350463
+        },
+        "msgs_per_sec": 494023.24127726106,
+        "mib_per_sec": 30.152785722489078,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      }
+    },
+    {
+      "payload_bytes": 256,
+      "shm_same_process": {
+        "process_model": "same-process threads, anonymous mmap SPSC ring",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 699,
+          "p95_ns": 823,
+          "p99_ns": 1959,
+          "mean_ns": 738.1051499999998,
+          "min_ns": 412,
+          "max_ns": 13183
+        },
+        "rtt": {
+          "count": 20000,
+          "p50_ns": 1068,
+          "p95_ns": 1235,
+          "p99_ns": 1308,
+          "mean_ns": 1077.5482000000002,
+          "min_ns": 714,
+          "max_ns": 46335
+        },
+        "msgs_per_sec": 2688495.240696648,
+        "mib_per_sec": 656.3709083732051,
+        "producer_cpu_pct": 108.00725851980157,
+        "consumer_cpu_pct": 0.0,
+        "error": null
+      },
+      "shm_cross_process": {
+        "process_model": "cross-process, file-backed mmap SPSC ring",
+        "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 87423,
+          "p95_ns": 520703,
+          "p99_ns": 750079,
+          "mean_ns": 128849.1637000001,
+          "min_ns": 389,
+          "max_ns": 809983
+        },
+        "rtt": null,
+        "msgs_per_sec": 3250690.487293132,
+        "mib_per_sec": 793.6256072492998,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      },
+      "socket_same_process": {
+        "process_model": "same-process threads, UnixStream::pair + postcard",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 10000,
+          "p50_ns": 5479,
+          "p95_ns": 16831,
+          "p99_ns": 188031,
+          "mean_ns": 9573.606200000002,
+          "min_ns": 3178,
+          "max_ns": 253055
+        },
+        "rtt": {
+          "count": 10000,
+          "p50_ns": 13775,
+          "p95_ns": 14391,
+          "p99_ns": 15671,
+          "mean_ns": 13755.317200000005,
+          "min_ns": 8600,
+          "max_ns": 1317887
+        },
+        "msgs_per_sec": 467006.1970527102,
+        "mib_per_sec": 114.01518482732183,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      }
+    },
+    {
+      "payload_bytes": 1024,
+      "shm_same_process": {
+        "process_model": "same-process threads, anonymous mmap SPSC ring",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 799,
+          "p95_ns": 9271,
+          "p99_ns": 12015,
+          "mean_ns": 1863.4597,
+          "min_ns": 487,
+          "max_ns": 14823
+        },
+        "rtt": {
+          "count": 20000,
+          "p50_ns": 1372,
+          "p95_ns": 1559,
+          "p99_ns": 1645,
+          "mean_ns": 1380.6421500000026,
+          "min_ns": 1018,
+          "max_ns": 25423
+        },
+        "msgs_per_sec": 2724140.798567893,
+        "mib_per_sec": 2660.293748601458,
+        "producer_cpu_pct": 92.16660367079305,
+        "consumer_cpu_pct": 0.0,
+        "error": null
+      },
+      "shm_cross_process": {
+        "process_model": "cross-process, file-backed mmap SPSC ring",
+        "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 812,
+          "p95_ns": 476671,
+          "p99_ns": 714751,
+          "mean_ns": 64851.83445000006,
+          "min_ns": 504,
+          "max_ns": 791551
+        },
+        "rtt": null,
+        "msgs_per_sec": 2399825.2927186904,
+        "mib_per_sec": 2343.579387420596,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      },
+      "socket_same_process": {
+        "process_model": "same-process threads, UnixStream::pair + postcard",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 10000,
+          "p50_ns": 5839,
+          "p95_ns": 8391,
+          "p99_ns": 26479,
+          "mean_ns": 7729.603100000002,
+          "min_ns": 3774,
+          "max_ns": 218495
+        },
+        "rtt": {
+          "count": 10000,
+          "p50_ns": 15823,
+          "p95_ns": 16671,
+          "p99_ns": 18911,
+          "mean_ns": 16095.3688,
+          "min_ns": 13968,
+          "max_ns": 364287
+        },
+        "msgs_per_sec": 360108.6621963199,
+        "mib_per_sec": 351.66861542609365,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      }
+    },
+    {
+      "payload_bytes": 4096,
+      "shm_same_process": {
+        "process_model": "same-process threads, anonymous mmap SPSC ring",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 118015,
+          "p95_ns": 138495,
+          "p99_ns": 141183,
+          "mean_ns": 99914.01259999999,
+          "min_ns": 1091,
+          "max_ns": 142335
+        },
+        "rtt": {
+          "count": 20000,
+          "p50_ns": 1827,
+          "p95_ns": 2157,
+          "p99_ns": 2403,
+          "mean_ns": 1874.8602999999991,
+          "min_ns": 1488,
+          "max_ns": 79039
+        },
+        "msgs_per_sec": 1700588.5233080976,
+        "mib_per_sec": 6642.923919172256,
+        "producer_cpu_pct": 0.0,
+        "consumer_cpu_pct": 0.0,
+        "error": null
+      },
+      "shm_cross_process": {
+        "process_model": "cross-process, file-backed mmap SPSC ring",
+        "latency_kind": "one-way (TSC timestamp in payload). No RTT (would require a second ring).",
+        "one_way": {
+          "count": 20000,
+          "p50_ns": 194687,
+          "p95_ns": 811007,
+          "p99_ns": 1140735,
+          "mean_ns": 277757.61119999975,
+          "min_ns": 117824,
+          "max_ns": 1169407
+        },
+        "rtt": null,
+        "msgs_per_sec": 2107072.5787470965,
+        "mib_per_sec": 8230.752260730846,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      },
+      "socket_same_process": {
+        "process_model": "same-process threads, UnixStream::pair + postcard",
+        "latency_kind": "one-way (TSC in payload) and RTT (ping-pong) reported separately",
+        "one_way": {
+          "count": 10000,
+          "p50_ns": 12311,
+          "p95_ns": 29663,
+          "p99_ns": 215679,
+          "mean_ns": 20827.676999999996,
+          "min_ns": 7764,
+          "max_ns": 660479
+        },
+        "rtt": {
+          "count": 10000,
+          "p50_ns": 24287,
+          "p95_ns": 24783,
+          "p99_ns": 27871,
+          "mean_ns": 24714.26399999998,
+          "min_ns": 23328,
+          "max_ns": 392191
+        },
+        "msgs_per_sec": 213651.5973220013,
+        "mib_per_sec": 834.5765520390676,
+        "producer_cpu_pct": null,
+        "consumer_cpu_pct": null,
+        "error": null
+      }
+    }
+  ],
+  "notes": [
+    "Shared-memory one-way latency uses a TSC timestamp in the payload (quanta). It is not an RTT.",
+    "Unix-socket RTT is a ping-pong; Unix-socket one-way uses the same timestamp method as shm.",
+    "Do not compare shm one-way nanoseconds to socket RTT.",
+    "Producer/consumer threads busy-poll (spin_loop). CPU% near 100 per thread is expected.",
+    "Throughput window is 400 ms of busy-poll SPSC traffic."
+  ]
+}

@@ -181,6 +181,6 @@ fn measure(n: u32, ws: &WorkingSet) -> Result<ScaleRow> {
         retrievals,
         runtime_duration_ns: dur,
         oom: false,
-        tiering_activated: evictions > 0 || promotions > 0,
+        tiering_activated: evictions > 0,
     })
 }

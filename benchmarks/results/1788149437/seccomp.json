@@ -1,0 +1,23 @@
+{
+  "feature_compiled": true,
+  "deny_dangerous_compile_ok": true,
+  "allowlist_compile_ok": true,
+  "deny_dangerous_apply": {
+    "status": "applied",
+    "reason": "filter attached"
+  },
+  "allowlist_apply": {
+    "status": "applied",
+    "reason": "filter attached"
+  },
+  "enforcement": {
+    "filter_applied": true,
+    "allowed_write_succeeded": true,
+    "denied_unshare_blocked": true,
+    "unshare_errno": 1,
+    "unfiltered_unshare_rc": 0,
+    "unfiltered_unshare_errno": 0,
+    "notes": "deny_dangerous: write(2) succeeded, unshare(0) returned EPERM"
+  },
+  "claim_allowed": "seccomp-BPF deny_dangerous is attached and was observed to block unshare(0) while allowing write"
+}

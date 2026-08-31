@@ -18,7 +18,8 @@ Artifacts land in `benchmarks/results/<unix-timestamp>/`:
 - `summary.json`
 
 How to read those numbers — including which old resume figures were
-misnamed — is in `docs/BENCHMARK_VALIDATION.md`.
+misnamed — is in [`docs/BENCHMARK_VALIDATION.md`](BENCHMARK_VALIDATION.md).
+A release run from this repo is stored under `benchmarks/results/1788149437/`.
 
 ## What is no longer a single number
 
