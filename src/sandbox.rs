@@ -217,7 +217,9 @@ impl Sandbox {
 
         if let Err(err) = call {
             if err.to_string().contains("fuel") {
-                self.metrics.sandbox_fuel_traps.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                self.metrics
+                    .sandbox_fuel_traps
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 return Err(Error::FuelExhausted);
             }
             return Err(Error::Sandbox(err.to_string()));
@@ -234,7 +236,8 @@ impl Sandbox {
         self.metrics
             .sandbox_invocations
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        self.metrics.record_stage("sandbox.instantiate", instantiate_ns);
+        self.metrics
+            .record_stage("sandbox.instantiate", instantiate_ns);
         self.metrics.record_stage("sandbox.execute", execute_ns);
 
         let _ = (req.agent, req.tool.as_str());
@@ -320,15 +323,19 @@ pub(crate) fn register_host(linker: &mut Linker<HostState>) -> Result<()> {
             }
         },
     )?;
-    linker.func_wrap("relay", "host_clock", |caller: Caller<'_, HostState>| -> i64 {
-        if !caller.data().caps.clock {
-            return -1;
-        }
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos() as i64)
-            .unwrap_or(0)
-    })?;
+    linker.func_wrap(
+        "relay",
+        "host_clock",
+        |caller: Caller<'_, HostState>| -> i64 {
+            if !caller.data().caps.clock {
+                return -1;
+            }
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos() as i64)
+                .unwrap_or(0)
+        },
+    )?;
     Ok(())
 }
 

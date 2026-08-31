@@ -20,11 +20,22 @@ fn synthesized_48_minute_session_replays() {
     .unwrap();
     assert!(ticks > 0);
     let events = read_journal(&path).unwrap();
-    assert!(matches!(events.first(), Some(TraceEvent::SessionStart { .. })));
-    assert!(events.iter().any(|e| matches!(e, TraceEvent::Sampling { .. })));
-    assert!(events.iter().any(|e| matches!(e, TraceEvent::ToolInvoke { .. })));
-    assert!(events.iter().any(|e| matches!(e, TraceEvent::Message { .. })));
-    assert!(events.iter().any(|e| matches!(e, TraceEvent::Retrieval { .. })));
+    assert!(matches!(
+        events.first(),
+        Some(TraceEvent::SessionStart { .. })
+    ));
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, TraceEvent::Sampling { .. })));
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, TraceEvent::ToolInvoke { .. })));
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, TraceEvent::Message { .. })));
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, TraceEvent::Retrieval { .. })));
     let report = replay(&path, ReplayMode::Inject, Arc::new(Metrics::new())).unwrap();
     assert!(report.mismatches.is_empty());
     assert_eq!(report.events, events.len());

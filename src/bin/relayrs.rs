@@ -170,7 +170,10 @@ fn run() -> relayrs::Result<()> {
                     println!("{}", serde_json::to_string_pretty(&bench::wasm::run()?)?);
                 }
                 BenchSuite::Transport => {
-                    println!("{}", serde_json::to_string_pretty(&bench::transport::run()?)?);
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&bench::transport::run()?)?
+                    );
                 }
                 BenchSuite::Context => {
                     println!("{}", serde_json::to_string_pretty(&bench::tiering::run()?)?);
@@ -196,9 +199,7 @@ fn run() -> relayrs::Result<()> {
             ticks,
         } => {
             observe::init_tracing(false);
-            let jobs: Vec<AgentJob> = (1..=agents)
-                .map(|a| AgentJob { agent: a, ticks })
-                .collect();
+            let jobs: Vec<AgentJob> = (1..=agents).map(|a| AgentJob { agent: a, ticks }).collect();
             let results = schedule_or_local(endpoint.as_deref(), jobs)?;
             println!("{}", serde_json::to_string_pretty(&results)?);
             Ok(())

@@ -17,7 +17,8 @@ pub fn init_tracing(json: bool) {
 }
 
 pub fn init_tracing_with(default_filter: &str, json: bool) {
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default_filter));
+    let filter =
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default_filter));
     let builder = fmt().with_env_filter(filter).with_target(true);
     if json {
         let _ = builder.json().try_init();
@@ -110,7 +111,7 @@ impl Default for Metrics {
 }
 
 fn percentile(hist: &Histogram<u64>, q: f64) -> u64 {
-    if hist.len() == 0 {
+    if hist.is_empty() {
         0
     } else {
         hist.value_at_percentile(q)

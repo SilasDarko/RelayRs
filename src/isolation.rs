@@ -49,7 +49,9 @@ impl IsolationReport {
 pub fn apply_current_thread(mode: IsolationMode) -> IsolationReport {
     match mode {
         IsolationMode::Off => IsolationReport::disabled(),
-        IsolationMode::DenyDangerous => apply_named("deny_dangerous", build_and_apply_deny_dangerous),
+        IsolationMode::DenyDangerous => {
+            apply_named("deny_dangerous", build_and_apply_deny_dangerous)
+        }
         IsolationMode::Allowlist => apply_named("allowlist", build_and_apply_allowlist),
     }
 }
@@ -300,8 +302,7 @@ mod tests {
         // the filter we must report Fallback, never panic.
         let report = apply_current_thread(IsolationMode::DenyDangerous);
         assert!(
-            report.status == IsolationStatus::Applied
-                || report.status == IsolationStatus::Fallback
+            report.status == IsolationStatus::Applied || report.status == IsolationStatus::Fallback
         );
     }
 }

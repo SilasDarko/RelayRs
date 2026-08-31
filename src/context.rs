@@ -172,7 +172,8 @@ impl ContextStore {
                 tier.stats.retrievals += 1;
             }
         }
-        self.metrics.record_stage("context.retrieve", t0.elapsed().as_nanos() as u64);
+        self.metrics
+            .record_stage("context.retrieve", t0.elapsed().as_nanos() as u64);
         self.metrics
             .context_retrievals
             .fetch_add(1, Ordering::Relaxed);
@@ -254,7 +255,8 @@ impl ContextStore {
             }
         }
         self.global_hot.fetch_add(size, Ordering::Relaxed);
-        self.metrics.record_stage("context.admit_hot", t0.elapsed().as_nanos() as u64);
+        self.metrics
+            .record_stage("context.admit_hot", t0.elapsed().as_nanos() as u64);
         Ok(id)
     }
 
@@ -274,7 +276,8 @@ impl ContextStore {
             tier.stats.cold_bytes += size;
         }
         self.global_cold.fetch_add(size, Ordering::Relaxed);
-        self.metrics.record_stage("context.persist_cold", t0.elapsed().as_nanos() as u64);
+        self.metrics
+            .record_stage("context.persist_cold", t0.elapsed().as_nanos() as u64);
         Ok(id)
     }
 
@@ -303,7 +306,8 @@ impl ContextStore {
         self.metrics
             .context_promotions
             .fetch_add(1, Ordering::Relaxed);
-        self.metrics.record_stage("context.promote", t0.elapsed().as_nanos() as u64);
+        self.metrics
+            .record_stage("context.promote", t0.elapsed().as_nanos() as u64);
         Ok(clone)
     }
 
@@ -344,7 +348,9 @@ impl ContextStore {
         tier.stats.cold_bytes += size;
         tier.stats.evictions += 1;
         self.global_cold.fetch_add(size, Ordering::Relaxed);
-        self.metrics.context_evictions.fetch_add(1, Ordering::Relaxed);
+        self.metrics
+            .context_evictions
+            .fetch_add(1, Ordering::Relaxed);
         Ok(true)
     }
 
@@ -469,9 +475,11 @@ mod tests {
 
     fn store() -> (ContextStore, tempfile::TempDir) {
         let dir = tempdir().unwrap();
-        let mut cfg = ContextConfig::default();
-        cfg.cold_dir = dir.path().to_path_buf();
-        cfg.hot_quota_per_agent_bytes = 2048;
+        let cfg = ContextConfig {
+            cold_dir: dir.path().to_path_buf(),
+            hot_quota_per_agent_bytes: 2048,
+            ..Default::default()
+        };
         (
             ContextStore::open(cfg, Arc::new(Metrics::new())).unwrap(),
             dir,

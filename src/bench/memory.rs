@@ -140,7 +140,8 @@ fn measure(n: u32, ws: &WorkingSet) -> Result<ScaleRow> {
             let n = tag.len().min(payload.len());
             payload[..n].copy_from_slice(&tag.as_bytes()[..n]);
             logical += payload.len() as u64;
-            let id = rt.context
+            let id = rt
+                .context
                 .insert(MemoryBlock::new(agent, BlockKind::Archival, payload))?;
             if ws.forces_tiering && k % 4 == 0 {
                 let _ = rt.context.get(agent, id)?;

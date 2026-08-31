@@ -48,9 +48,15 @@ pub trait InferenceBackend: Send + Sync {
     fn complete(&self, agent: AgentId, req: &ChatRequest) -> Result<InferResult>;
 }
 
-pub fn backend_from_config(cfg: &InferConfig, metrics: Arc<Metrics>) -> Result<Arc<dyn InferenceBackend>> {
+pub fn backend_from_config(
+    cfg: &InferConfig,
+    metrics: Arc<Metrics>,
+) -> Result<Arc<dyn InferenceBackend>> {
     if cfg.backend == "mock" || cfg.backend.starts_with("mock") {
-        Ok(Arc::new(MockBackend { metrics, cfg: cfg.clone() }))
+        Ok(Arc::new(MockBackend {
+            metrics,
+            cfg: cfg.clone(),
+        }))
     } else {
         Ok(Arc::new(VllmBackend::new(cfg.clone(), metrics)?))
     }
@@ -64,25 +70,22 @@ pub struct MockBackend {
 impl InferenceBackend for MockBackend {
     fn complete(&self, agent: AgentId, req: &ChatRequest) -> Result<InferResult> {
         let t0 = std::time::Instant::now();
-        let prompt_hash = crate::context::hash_bytes(
-            &req.messages
-                .iter()
-                .fold(Vec::new(), |mut acc, m| {
-                    acc.extend_from_slice(m.content.as_bytes());
-                    acc
-                }),
-        );
+        let prompt_hash =
+            crate::context::hash_bytes(&req.messages.iter().fold(Vec::new(), |mut acc, m| {
+                acc.extend_from_slice(m.content.as_bytes());
+                acc
+            }));
         let seed = req.seed;
         let action = match seed % 3 {
             0 => InferAction::Tool {
                 name: "echo".into(),
-                input: format!("tick-{}", seed).into_bytes(),
+                input: format!("tick-{seed}").into_bytes(),
             },
             1 => InferAction::Message {
                 dst: AgentId(((agent.0) % 64).max(1)),
                 payload: format!("hello-from-{}", agent.0).into_bytes(),
             },
-            _ => InferAction::Speak(format!("ack {}", seed)),
+            _ => InferAction::Speak(format!("ack {seed}")),
         };
         let text = match &action {
             InferAction::Speak(s) => s.clone(),
@@ -115,7 +118,11 @@ impl VllmBackend {
         let agent = ureq::AgentBuilder::new()
             .timeout(Duration::from_millis(cfg.timeout_ms))
             .build();
-        Ok(Self { cfg, metrics, agent })
+        Ok(Self {
+            cfg,
+            metrics,
+            agent,
+        })
     }
 }
 
@@ -141,7 +148,10 @@ struct VllmChoice {
 impl InferenceBackend for VllmBackend {
     fn complete(&self, agent: AgentId, req: &ChatRequest) -> Result<InferResult> {
         let t0 = std::time::Instant::now();
-        let url = format!("{}/chat/completions", self.cfg.backend.trim_end_matches('/'));
+        let url = format!(
+            "{}/chat/completions",
+            self.cfg.backend.trim_end_matches('/')
+        );
         let body = VllmChatBody {
             model: &req.model,
             messages: &req.messages,
@@ -185,10 +195,7 @@ fn parse_action(agent: AgentId, text: &str) -> InferAction {
     }
     if let Some(rest) = text.strip_prefix("MSG ") {
         let mut parts = rest.splitn(2, ' ');
-        let dst = parts
-            .next()
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(agent.0);
+        let dst = parts.next().and_then(|s| s.parse().ok()).unwrap_or(agent.0);
         let payload = parts.next().unwrap_or("").as_bytes().to_vec();
         return InferAction::Message {
             dst: AgentId(dst),

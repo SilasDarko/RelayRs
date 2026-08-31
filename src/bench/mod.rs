@@ -258,9 +258,7 @@ pub fn ipc_worker(
 
 // Keep old names compiling for the thin cargo-bench wrappers that still
 // exist; they now point at the split measurements.
-pub fn bench_wasm_cold_start(
-    iters: u32,
-) -> Result<(Percentiles, bool, String)> {
+pub fn bench_wasm_cold_start(iters: u32) -> Result<(Percentiles, bool, String)> {
     let _ = iters;
     let r = wasm::run()?;
     Ok((
@@ -285,8 +283,14 @@ pub fn bench_shm(iters: u32, payload: usize) -> Result<(Percentiles, Percentiles
         .or_else(|| r.payloads.first())
         .expect("payloads");
     Ok((
-        row.shm_same_process.one_way.clone().unwrap_or_else(|| Percentiles::from_hist(&stats::hist())),
-        row.shm_same_process.rtt.clone().unwrap_or_else(|| Percentiles::from_hist(&stats::hist())),
+        row.shm_same_process
+            .one_way
+            .clone()
+            .unwrap_or_else(|| Percentiles::from_hist(&stats::hist())),
+        row.shm_same_process
+            .rtt
+            .clone()
+            .unwrap_or_else(|| Percentiles::from_hist(&stats::hist())),
         row.shm_same_process.msgs_per_sec,
     ))
 }
@@ -296,7 +300,10 @@ pub fn bench_socket(iters: u32) -> Result<(Percentiles, f64)> {
     let r = transport::run()?;
     let row = r.payloads.iter().find(|p| p.payload_bytes == 64).unwrap();
     Ok((
-        row.socket_same_process.rtt.clone().unwrap_or_else(|| Percentiles::from_hist(&stats::hist())),
+        row.socket_same_process
+            .rtt
+            .clone()
+            .unwrap_or_else(|| Percentiles::from_hist(&stats::hist())),
         row.socket_same_process.msgs_per_sec,
     ))
 }
@@ -314,7 +321,8 @@ pub fn bench_replay_48h() -> Result<(usize, f64, f64, f64)> {
     Ok((v.events, v.wall_sec, v.virt_hours, 0.0))
 }
 
-pub fn bench_context_tiers() -> Result<(u64, u64, u64, u64, Percentiles, Percentiles, Percentiles)> {
+pub fn bench_context_tiers() -> Result<(u64, u64, u64, u64, Percentiles, Percentiles, Percentiles)>
+{
     let r = tiering::run()?;
     Ok((
         r.promotions,

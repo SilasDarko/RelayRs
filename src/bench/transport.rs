@@ -84,12 +84,13 @@ pub fn run() -> Result<TransportReport> {
 }
 
 fn cfg_for(payload: usize) -> TransportConfig {
-    let mut cfg = TransportConfig::default();
     let need = payload + SLOT_HEADER + 64;
-    cfg.slot_bytes = (need + 63) & !63;
-    cfg.slots_per_queue = 1024;
-    cfg.backpressure_ns = 50_000_000;
-    cfg
+    TransportConfig {
+        slot_bytes: (need + 63) & !63,
+        slots_per_queue: 1024,
+        backpressure_ns: 50_000_000,
+        ..Default::default()
+    }
 }
 
 fn mib_per_sec(msgs: f64, payload: usize) -> f64 {
@@ -102,7 +103,9 @@ fn shm_same_process(payload: usize) -> Result<PathMetrics> {
     let q = Arc::new(ShmQueue::create_anonymous(&cfg, metrics)?);
     let clock = quanta::Clock::new();
     let ready = Arc::new(AtomicBool::new(false));
-    let samples = Arc::new(parking_lot::Mutex::new(Vec::with_capacity(LATENCY_ITERS as usize)));
+    let samples = Arc::new(parking_lot::Mutex::new(Vec::with_capacity(
+        LATENCY_ITERS as usize,
+    )));
     let cons_cpu = Arc::new(parking_lot::Mutex::new(0.0f64));
 
     let qc = q.clone();
@@ -387,9 +390,11 @@ pub fn ipc_worker(
     slot_bytes: usize,
     slots: usize,
 ) -> Result<()> {
-    let mut cfg = TransportConfig::default();
-    cfg.slot_bytes = slot_bytes;
-    cfg.slots_per_queue = slots;
+    let cfg = TransportConfig {
+        slot_bytes,
+        slots_per_queue: slots,
+        ..Default::default()
+    };
     let q = ShmQueue::open_file(&ring, &cfg, Arc::new(Metrics::new()))?;
     std::fs::write(&ready, b"ok")?;
     let clock = quanta::Clock::new();
@@ -527,7 +532,11 @@ fn socket_throughput(payload: usize) -> Result<(f64, f64, f64)> {
     stop.store(true, Ordering::Release);
     let _ = c.shutdown(std::net::Shutdown::Both);
     let _ = cons.join();
-    Ok((recvd.load(Ordering::Relaxed) as f64 / wall, f64::NAN, f64::NAN))
+    Ok((
+        recvd.load(Ordering::Relaxed) as f64 / wall,
+        f64::NAN,
+        f64::NAN,
+    ))
 }
 
 fn tid() -> u32 {

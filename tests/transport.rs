@@ -20,7 +20,8 @@ fn env(id: u64, payload: &[u8]) -> Envelope {
 
 #[test]
 fn spsc_round_trip_and_sequence() {
-    let q = ShmQueue::create_anonymous(&TransportConfig::default(), Arc::new(Metrics::new())).unwrap();
+    let q =
+        ShmQueue::create_anonymous(&TransportConfig::default(), Arc::new(Metrics::new())).unwrap();
     for i in 0..16u64 {
         q.push(&env(i + 1, &[i as u8]), 1_000_000).unwrap();
     }
@@ -39,9 +40,11 @@ fn spsc_round_trip_and_sequence() {
 
 #[test]
 fn backpressure_on_full_queue() {
-    let mut cfg = TransportConfig::default();
-    cfg.slots_per_queue = 8;
-    cfg.slot_bytes = 128;
+    let cfg = TransportConfig {
+        slots_per_queue: 8,
+        slot_bytes: 128,
+        ..Default::default()
+    };
     let q = ShmQueue::create_anonymous(&cfg, Arc::new(Metrics::new())).unwrap();
     for i in 0..8 {
         q.push(&env(i + 1, b"x"), 0).unwrap();
@@ -76,9 +79,11 @@ fn socket_baseline_round_trip() {
 fn file_backed_open_sees_producer_writes() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("ring.bin");
-    let mut cfg = TransportConfig::default();
-    cfg.slot_bytes = 128;
-    cfg.slots_per_queue = 16;
+    let cfg = TransportConfig {
+        slot_bytes: 128,
+        slots_per_queue: 16,
+        ..Default::default()
+    };
     let prod = ShmQueue::create_file(&path, &cfg, Arc::new(Metrics::new())).unwrap();
     let cons = ShmQueue::open_file(&path, &cfg, Arc::new(Metrics::new())).unwrap();
     prod.push(&env(1, b"ipc"), 1_000_000).unwrap();

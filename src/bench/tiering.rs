@@ -47,37 +47,29 @@ pub fn run() -> Result<TieringReport> {
     let is_nvme = storage.classified_as == "nvme";
     let label = storage.classified_as.clone();
 
-    let mut cfg = ContextConfig::default();
-    cfg.cold_dir = dir;
-    cfg.hot_quota_per_agent_bytes = 32 * 1024;
-    cfg.fsync = false;
+    let cfg = ContextConfig {
+        cold_dir: dir,
+        hot_quota_per_agent_bytes: 32 * 1024,
+        fsync: false,
+        ..Default::default()
+    };
     let metrics = Arc::new(Metrics::new());
     let store = ContextStore::open(cfg, metrics)?;
     let agent = AgentId(1);
 
     // DRAM hit: one recall block that stays hot.
-    let hot_id = store.insert(MemoryBlock::new(
-        agent,
-        BlockKind::Core,
-        vec![1u8; 512],
-    ))?;
+    let hot_id = store.insert(MemoryBlock::new(agent, BlockKind::Core, vec![1u8; 512]))?;
     let _ = store.get(agent, hot_id)?;
-    let dram = time_op(8_000, || {
-        store.get(agent, hot_id).map(|_| ())
-    })?;
+    let dram = time_op(8_000, || store.get(agent, hot_id).map(|_| ()))?;
 
     // Sequential cold: archival blocks, first get is cold+promote.
     let mut cold_ids = Vec::new();
     for i in 0..256 {
-        let id = store.insert(MemoryBlock::new(
-            agent,
-            BlockKind::Archival,
-            {
-                let mut b = vec![2u8; 1024];
-                b[0..8].copy_from_slice(&(i as u64).to_le_bytes());
-                b
-            },
-        ))?;
+        let id = store.insert(MemoryBlock::new(agent, BlockKind::Archival, {
+            let mut b = vec![2u8; 1024];
+            b[0..8].copy_from_slice(&(i as u64).to_le_bytes());
+            b
+        }))?;
         cold_ids.push(id);
     }
     let seq = time_op(cold_ids.len() as u32, || {
@@ -109,9 +101,11 @@ pub fn run() -> Result<TieringReport> {
         .join(".relayrs/bench-cold-rand");
     let _ = std::fs::remove_dir_all(&dir2);
     std::fs::create_dir_all(&dir2)?;
-    let mut cfg2 = ContextConfig::default();
-    cfg2.cold_dir = dir2;
-    cfg2.hot_quota_per_agent_bytes = 32 * 1024;
+    let cfg2 = ContextConfig {
+        cold_dir: dir2,
+        hot_quota_per_agent_bytes: 32 * 1024,
+        ..Default::default()
+    };
     let store2 = ContextStore::open(cfg2, Arc::new(Metrics::new()))?;
     let mut ids2 = Vec::new();
     for i in 0..256 {

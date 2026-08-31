@@ -26,6 +26,12 @@ impl AgentId {
     }
 }
 
+impl Default for AgentId {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl fmt::Display for AgentId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "agent-{}", self.0)
@@ -42,6 +48,12 @@ impl MsgId {
 
     pub fn from_raw(id: u64) -> Self {
         Self(id)
+    }
+}
+
+impl Default for MsgId {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -64,6 +76,12 @@ impl BlockId {
     }
 }
 
+impl Default for BlockId {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct SessionId(pub u64);
 
@@ -74,6 +92,12 @@ impl SessionId {
 
     pub fn from_raw(id: u64) -> Self {
         Self(id)
+    }
+}
+
+impl Default for SessionId {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

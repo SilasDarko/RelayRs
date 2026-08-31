@@ -37,14 +37,16 @@ pub fn run() -> SeccompReport {
     let deny_compile = isolation::compile_filter(IsolationMode::DenyDangerous).is_ok();
     let allow_compile = isolation::compile_filter(IsolationMode::Allowlist).is_ok();
 
-    let deny_apply = std::thread::spawn(|| isolation::apply_current_thread(IsolationMode::DenyDangerous))
-        .join()
-        .unwrap_or_else(|_| isolation::apply_current_thread(IsolationMode::Off));
-    let allow_apply = std::thread::spawn(|| isolation::apply_current_thread(IsolationMode::Allowlist))
-        .join()
-        .unwrap_or_else(|_| isolation::apply_current_thread(IsolationMode::Off));
+    let deny_apply =
+        std::thread::spawn(|| isolation::apply_current_thread(IsolationMode::DenyDangerous))
+            .join()
+            .unwrap_or_else(|_| isolation::apply_current_thread(IsolationMode::Off));
+    let allow_apply =
+        std::thread::spawn(|| isolation::apply_current_thread(IsolationMode::Allowlist))
+            .join()
+            .unwrap_or_else(|_| isolation::apply_current_thread(IsolationMode::Off));
 
-    let unfiltered = std::thread::spawn(|| unshare_zero()).join().ok().flatten();
+    let unfiltered = std::thread::spawn(unshare_zero).join().ok().flatten();
     let filtered = std::thread::spawn(|| {
         let report = isolation::apply_current_thread(IsolationMode::DenyDangerous);
         if report.status != IsolationStatus::Applied {
@@ -125,8 +127,6 @@ pub fn run() -> SeccompReport {
 
 fn unshare_zero() -> Option<(i64, i32)> {
     let rc = unsafe { libc::unshare(0) };
-    let errno = std::io::Error::last_os_error()
-        .raw_os_error()
-        .unwrap_or(0);
+    let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
     Some((rc as i64, errno))
 }

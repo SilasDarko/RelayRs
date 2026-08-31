@@ -201,10 +201,16 @@ pub fn replay(path: &Path, mode: ReplayMode, metrics: Arc<Metrics>) -> Result<Re
                 ticks = ticks.max(*tick + 1);
                 virt_end = *virt_ns;
             }
-            TraceEvent::Sampling { prompt_hash, seed, .. } => {
+            TraceEvent::Sampling {
+                prompt_hash, seed, ..
+            } => {
                 last_tick_hashes.push(*prompt_hash ^ *seed);
             }
-            TraceEvent::ToolInvoke { input_hash, result_hash, .. } => {
+            TraceEvent::ToolInvoke {
+                input_hash,
+                result_hash,
+                ..
+            } => {
                 if *result_hash == 0 && mode == ReplayMode::Reexecute {
                     mismatches.push(format!("tool result hash 0 for input {input_hash}"));
                 }
@@ -257,7 +263,9 @@ pub fn synthesize_session(
                 tick,
                 virt_ns,
             })?;
-            let seed = tick.wrapping_mul(6364136223846793005).wrapping_add(agent as u64);
+            let seed = tick
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(agent as u64);
             writer.append(&TraceEvent::Sampling {
                 agent,
                 seed,
@@ -356,7 +364,9 @@ pub fn synthesize_n_events(
                 tick,
                 virt_ns,
             })?;
-            let seed = tick.wrapping_mul(6364136223846793005).wrapping_add(agent as u64);
+            let seed = tick
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(agent as u64);
             writer.append(&TraceEvent::Sampling {
                 agent,
                 seed,
@@ -446,9 +456,20 @@ pub fn event_fingerprint(events: &[TraceEvent]) -> u64 {
     let mut h = 0xcbf29ce484222325u64;
     for ev in events {
         let piece = match ev {
-            TraceEvent::Sampling { seed, prompt_hash, .. } => seed ^ prompt_hash,
-            TraceEvent::ToolInvoke { input_hash, result_hash, .. } => input_hash ^ result_hash,
-            TraceEvent::Message { id, seq, payload_hash, .. } => id ^ seq ^ payload_hash,
+            TraceEvent::Sampling {
+                seed, prompt_hash, ..
+            } => seed ^ prompt_hash,
+            TraceEvent::ToolInvoke {
+                input_hash,
+                result_hash,
+                ..
+            } => input_hash ^ result_hash,
+            TraceEvent::Message {
+                id,
+                seq,
+                payload_hash,
+                ..
+            } => id ^ seq ^ payload_hash,
             TraceEvent::Retrieval { query_hash, .. } => *query_hash,
             TraceEvent::TickEnd { tick, virt_ns, .. } => tick ^ virt_ns,
             TraceEvent::SessionEnd { ticks, events } => ticks ^ events,

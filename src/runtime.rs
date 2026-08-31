@@ -63,11 +63,7 @@ pub struct RunReport {
 impl Runtime {
     pub fn bootstrap(cfg: RuntimeConfig) -> Result<Self> {
         let metrics = Arc::new(Metrics::new());
-        let sandbox = Sandbox::new(
-            cfg.sandbox.clone(),
-            cfg.isolation.mode,
-            metrics.clone(),
-        )?;
+        let sandbox = Sandbox::new(cfg.sandbox.clone(), cfg.isolation.mode, metrics.clone())?;
         let context = ContextStore::open(cfg.context.clone(), metrics.clone())?;
         let n = cfg.context.max_agents.max(1);
         let mesh = ShmMesh::new(n, &cfg.transport, metrics.clone())?;
@@ -97,7 +93,8 @@ impl Runtime {
         }
         let id = AgentId((agents.len() as u32) + 1);
         self.context.ensure_agent(id);
-        self.context.insert(MemoryBlock::new(id, BlockKind::Core, spec.persona))?;
+        self.context
+            .insert(MemoryBlock::new(id, BlockKind::Core, spec.persona))?;
         agents.insert(
             id.0,
             AgentState {
@@ -125,7 +122,9 @@ impl Runtime {
 
         let tick = {
             let mut agents = self.agents.lock();
-            let st = agents.get_mut(&agent.0).ok_or(Error::AgentNotFound(agent.0))?;
+            let st = agents
+                .get_mut(&agent.0)
+                .ok_or(Error::AgentNotFound(agent.0))?;
             let t = st.ticks;
             st.ticks += 1;
             t
@@ -180,7 +179,12 @@ impl Runtime {
             })?;
         }
 
-        let seed = self.cfg.infer.default_seed.wrapping_add(tick).wrapping_mul(agent.0 as u64 + 1);
+        let seed = self
+            .cfg
+            .infer
+            .default_seed
+            .wrapping_add(tick)
+            .wrapping_mul(agent.0 as u64 + 1);
         let req = ChatRequest {
             model: self.cfg.infer.model.clone(),
             messages,

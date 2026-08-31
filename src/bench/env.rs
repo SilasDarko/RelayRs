@@ -148,7 +148,11 @@ fn ram_bytes() -> u64 {
     };
     for line in text.lines() {
         if let Some(rest) = line.strip_prefix("MemTotal:") {
-            let kb: u64 = rest.split_whitespace().next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            let kb: u64 = rest
+                .split_whitespace()
+                .next()
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(0);
             return kb * 1024;
         }
     }
@@ -156,7 +160,9 @@ fn ram_bytes() -> u64 {
 }
 
 fn rustc_version() -> String {
-    let out = std::process::Command::new("rustc").arg("--version").output();
+    let out = std::process::Command::new("rustc")
+        .arg("--version")
+        .output();
     match out {
         Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
         _ => "unknown".into(),
@@ -193,7 +199,9 @@ pub fn detect_storage(path: &Path) -> StorageInfo {
             .trim_end_matches('p');
         block_device = Some(name.to_string());
         let rot_path = format!("/sys/block/{base}/queue/rotational");
-        rotational = read_first_line(&rot_path).and_then(|s| s.parse::<u8>().ok()).map(|v| v == 1);
+        rotational = read_first_line(&rot_path)
+            .and_then(|s| s.parse::<u8>().ok())
+            .map(|v| v == 1);
         device_model = read_first_line(&format!("/sys/block/{base}/device/model"))
             .or_else(|| read_first_line(&format!("/sys/block/{base}/device/name")));
     }

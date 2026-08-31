@@ -48,9 +48,8 @@ pub struct NamedPath {
 }
 
 pub fn run() -> Result<WasmReport> {
-    let wasm = wat::parse_str(ECHO_TOOL_WAT).map_err(|e| {
-        crate::error::Error::Sandbox(format!("wat parse: {e}"))
-    })?;
+    let wasm = wat::parse_str(ECHO_TOOL_WAT)
+        .map_err(|e| crate::error::Error::Sandbox(format!("wat parse: {e}")))?;
     let cfg = SandboxConfig::default();
 
     let compile = bench_compile_instantiate(&wasm, &cfg, 4, 80)?;

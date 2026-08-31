@@ -20,7 +20,7 @@ pub mod targets {
     pub const REPLAY_48H_SEC: f64 = 90.0;
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct RuntimeConfig {
     pub sandbox: SandboxConfig,
@@ -30,20 +30,6 @@ pub struct RuntimeConfig {
     pub infer: InferConfig,
     pub replay: ReplayConfig,
     pub observe: ObserveConfig,
-}
-
-impl Default for RuntimeConfig {
-    fn default() -> Self {
-        Self {
-            sandbox: SandboxConfig::default(),
-            context: ContextConfig::default(),
-            transport: TransportConfig::default(),
-            isolation: IsolationConfig::default(),
-            infer: InferConfig::default(),
-            replay: ReplayConfig::default(),
-            observe: ObserveConfig::default(),
-        }
-    }
 }
 
 impl RuntimeConfig {
@@ -231,19 +217,10 @@ pub enum ReplayMode {
     Inject,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ObserveConfig {
     pub json_logs: bool,
     /// Optional `host:port` for the JSON metrics endpoint.
     pub metrics_bind: Option<String>,
-}
-
-impl Default for ObserveConfig {
-    fn default() -> Self {
-        Self {
-            json_logs: false,
-            metrics_bind: None,
-        }
-    }
 }

@@ -1,4 +1,4 @@
-//! DRAM / NVMe context tiering.
+//! DRAM / filesystem-backed context tiering.
 
 use relayrs::config::ContextConfig;
 use relayrs::context::{BlockKind, ContextStore, MemoryBlock};
@@ -9,9 +9,11 @@ use tempfile::tempdir;
 
 fn store_with_quota(hot: usize) -> (ContextStore, tempfile::TempDir) {
     let dir = tempdir().unwrap();
-    let mut cfg = ContextConfig::default();
-    cfg.cold_dir = dir.path().to_path_buf();
-    cfg.hot_quota_per_agent_bytes = hot;
+    let cfg = ContextConfig {
+        cold_dir: dir.path().to_path_buf(),
+        hot_quota_per_agent_bytes: hot,
+        ..Default::default()
+    };
     (
         ContextStore::open(cfg, Arc::new(Metrics::new())).unwrap(),
         dir,

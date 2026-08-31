@@ -83,13 +83,19 @@ impl BatchScheduler for RayScheduler {
     }
 }
 
-pub fn schedule_or_local(ray_endpoint: Option<&str>, jobs: Vec<AgentJob>) -> Result<Vec<JobResult>> {
+pub fn schedule_or_local(
+    ray_endpoint: Option<&str>,
+    jobs: Vec<AgentJob>,
+) -> Result<Vec<JobResult>> {
     if let Some(ep) = ray_endpoint {
         let ray = RayScheduler::new(ep);
         if ray.available() {
             return ray.submit_batch(jobs);
         }
-        tracing::warn!(endpoint = ep, "Ray actor not reachable; using local scheduler");
+        tracing::warn!(
+            endpoint = ep,
+            "Ray actor not reachable; using local scheduler"
+        );
     }
     let _ = AgentId(0);
     LocalScheduler.submit_batch(jobs)

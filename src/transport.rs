@@ -234,7 +234,9 @@ impl ShmQueue {
                 let waited = start.elapsed().as_nanos() as u64;
                 if waited >= backpressure_ns {
                     h.dropped.fetch_add(1, Ordering::Relaxed);
-                    self.metrics.transport_dropped.fetch_add(1, Ordering::Relaxed);
+                    self.metrics
+                        .transport_dropped
+                        .fetch_add(1, Ordering::Relaxed);
                     return Err(Error::Backpressure {
                         queue: 0,
                         waited_ns: waited,
@@ -274,7 +276,9 @@ impl ShmQueue {
                     .transport_blocked_ns
                     .fetch_add(blocked, Ordering::Relaxed);
             }
-            self.metrics.transport_enqueue.fetch_add(1, Ordering::Relaxed);
+            self.metrics
+                .transport_enqueue
+                .fetch_add(1, Ordering::Relaxed);
             return Ok(tail);
         }
     }
@@ -309,7 +313,9 @@ impl ShmQueue {
                 .head
                 .store(head.wrapping_add(1), Ordering::Release);
             self.header().dequeue_ok.fetch_add(1, Ordering::Relaxed);
-            self.metrics.transport_dequeue.fetch_add(1, Ordering::Relaxed);
+            self.metrics
+                .transport_dequeue
+                .fetch_add(1, Ordering::Relaxed);
             Some(env)
         }
     }

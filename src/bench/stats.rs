@@ -16,7 +16,7 @@ pub struct Percentiles {
 
 impl Percentiles {
     pub fn from_hist(h: &Histogram<u64>) -> Self {
-        if h.len() == 0 {
+        if h.is_empty() {
             return Self {
                 count: 0,
                 p50_ns: 0,
