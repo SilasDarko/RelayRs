@@ -38,9 +38,9 @@ fn denied_capability_fails() {
 }
 
 #[test]
-fn cold_start_is_finite() {
+fn instantiate_ns_is_finite() {
     let sb = sandbox(IsolationMode::Off);
-    let ns = sb.cold_start_ns().unwrap();
+    let ns = sb.instantiate_ns().unwrap();
     assert!(ns > 0);
     assert!(ns < 1_000_000_000, "cold start {ns} ns looks stuck");
 }

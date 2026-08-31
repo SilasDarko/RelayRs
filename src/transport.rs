@@ -97,7 +97,7 @@ impl ShmQueue {
             .map_err(|e| Error::Transport(e.to_string()))?;
         mmap.advise(memmap2::Advice::Sequential)
             .map_err(|e| Error::Transport(e.to_string()))?;
-        Self::init(mmap, cfg, stride, metrics)
+        Self::attach(mmap, cfg, stride, metrics, false)
     }
 
     pub fn create_file(path: &Path, cfg: &TransportConfig, metrics: Arc<Metrics>) -> Result<Self> {
@@ -112,14 +112,32 @@ impl ShmQueue {
         let mmap = unsafe { MmapOptions::new().len(len).map_mut(&file)? };
         mmap.advise(memmap2::Advice::Sequential)
             .map_err(|e| Error::Transport(e.to_string()))?;
-        Self::init(mmap, cfg, stride, metrics)
+        Self::attach(mmap, cfg, stride, metrics, false)
     }
 
-    fn init(
-        mut mmap: MmapMut,
+    /// Map an existing file-backed ring. Does not zero or reinitialize
+    /// the header — required for a second process to attach.
+    pub fn open_file(path: &Path, cfg: &TransportConfig, metrics: Arc<Metrics>) -> Result<Self> {
+        let (len, stride) = layout(cfg);
+        let file = OpenOptions::new().read(true).write(true).open(path)?;
+        let meta = file.metadata()?;
+        if meta.len() < len as u64 {
+            return Err(Error::Transport(format!(
+                "shm file {} is {} bytes, expected at least {len}",
+                path.display(),
+                meta.len()
+            )));
+        }
+        let mmap = unsafe { MmapOptions::new().len(len).map_mut(&file)? };
+        Self::attach(mmap, cfg, stride, metrics, true)
+    }
+
+    fn attach(
+        mmap: MmapMut,
         cfg: &TransportConfig,
         stride: usize,
         metrics: Arc<Metrics>,
+        existing: bool,
     ) -> Result<Self> {
         if cfg.slots_per_queue == 0 || !cfg.slots_per_queue.is_power_of_two() {
             return Err(Error::Transport(
@@ -129,18 +147,26 @@ impl ShmQueue {
         if cfg.slot_bytes < SLOT_HEADER {
             return Err(Error::Transport("slot_bytes too small".into()));
         }
-        let header_ptr = mmap.as_mut_ptr() as *mut QueueHeader;
-        unsafe {
-            std::ptr::write_bytes(mmap.as_mut_ptr(), 0, mmap.len());
-            (*header_ptr).magic = MAGIC;
-            (*header_ptr).capacity = cfg.slots_per_queue as u64;
-            (*header_ptr).slot_bytes = cfg.slot_bytes as u64;
-            (*header_ptr).head = AtomicU64::new(0);
-            (*header_ptr).tail = AtomicU64::new(0);
-            (*header_ptr).dropped = AtomicU64::new(0);
-            (*header_ptr).blocked_ns = AtomicU64::new(0);
-            (*header_ptr).enqueue_ok = AtomicU64::new(0);
-            (*header_ptr).dequeue_ok = AtomicU64::new(0);
+        let header_ptr = mmap.as_ptr() as *mut QueueHeader;
+        if existing {
+            unsafe {
+                if (*header_ptr).magic != MAGIC {
+                    return Err(Error::Transport("bad shm magic on open".into()));
+                }
+            }
+        } else {
+            unsafe {
+                std::ptr::write_bytes(mmap.as_ptr() as *mut u8, 0, mmap.len());
+                (*header_ptr).magic = MAGIC;
+                (*header_ptr).capacity = cfg.slots_per_queue as u64;
+                (*header_ptr).slot_bytes = cfg.slot_bytes as u64;
+                (*header_ptr).head = AtomicU64::new(0);
+                (*header_ptr).tail = AtomicU64::new(0);
+                (*header_ptr).dropped = AtomicU64::new(0);
+                (*header_ptr).blocked_ns = AtomicU64::new(0);
+                (*header_ptr).enqueue_ok = AtomicU64::new(0);
+                (*header_ptr).dequeue_ok = AtomicU64::new(0);
+            }
         }
         Ok(Self {
             mmap,

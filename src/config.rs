@@ -5,16 +5,18 @@ use crate::error::{Error, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// Published resume *targets*. Benchmarks measure reality against these;
-/// they are never used as fake results.
+/// Historical resume *goals*. They are not labels of what the validation
+/// suite measures, and they must not be treated as measured results.
 pub mod targets {
-    /// Wasmtime instance cold-start (precompiled module, pooled allocator).
+    /// Historical goal for a Wasmtime instance path. The validation suite
+    /// splits this into compile+instantiate / instantiate-only / pooled-instance.
     pub const WASM_COLD_START_P99_US: f64 = 380.0;
     /// Concurrent agents the process should host without OOM.
     pub const CONCURRENT_AGENTS: u32 = 64;
     /// Inter-agent message throughput floor (shared-memory transport).
     pub const MSGS_PER_SEC: f64 = 2_100.0;
-    /// Wall-clock budget to replay a 48-hour virtual session.
+    /// Historical wall-clock goal for replaying a 48-hour *virtual* session.
+    /// Prefer event-count replay metrics.
     pub const REPLAY_48H_SEC: f64 = 90.0;
 }
 

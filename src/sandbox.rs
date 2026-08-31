@@ -82,7 +82,7 @@ pub struct ToolResult {
     pub isolation: IsolationReport,
 }
 
-struct HostState {
+pub(crate) struct HostState {
     caps: Capabilities,
     logs: Vec<Vec<u8>>,
     emitted: Option<Vec<u8>>,
@@ -91,7 +91,7 @@ struct HostState {
 }
 
 impl HostState {
-    fn new(caps: Capabilities, memory_limit: usize) -> Self {
+    pub(crate) fn new(caps: Capabilities, memory_limit: usize) -> Self {
         Self {
             caps,
             logs: Vec::new(),
@@ -162,9 +162,10 @@ impl Sandbox {
         Ok(store)
     }
 
-    /// Store construction + instance instantiation. This is the cold-start
-    /// figure the resume bench reports (precompiled module, possibly pooled).
-    pub fn cold_start_ns(&self) -> Result<u64> {
+    /// Store construction + instance instantiation of an already-compiled
+    /// module. This is **not** a compile-from-bytes cold path; see the
+    /// validation benches for the three named measurements.
+    pub fn instantiate_ns(&self) -> Result<u64> {
         let t0 = Instant::now();
         let mut store = self.new_store(Capabilities::tool_default())?;
         let _instance: Instance = self.linker.instantiate(&mut store, &self.module)?;
@@ -248,7 +249,7 @@ impl Sandbox {
     }
 }
 
-fn build_engine(config: &SandboxConfig) -> Result<(Engine, bool)> {
+pub(crate) fn build_engine(config: &SandboxConfig) -> Result<(Engine, bool)> {
     let mut wt = Config::new();
     wt.strategy(Strategy::Cranelift);
     wt.cranelift_opt_level(OptLevel::Speed);
@@ -288,7 +289,7 @@ fn pooling_strategy(config: &SandboxConfig) -> Result<InstanceAllocationStrategy
     Ok(InstanceAllocationStrategy::Pooling(pooling))
 }
 
-fn register_host(linker: &mut Linker<HostState>) -> Result<()> {
+pub(crate) fn register_host(linker: &mut Linker<HostState>) -> Result<()> {
     linker.func_wrap(
         "relay",
         "host_log",
@@ -349,4 +350,35 @@ pub fn invoke_with_caps(sandbox: &Sandbox, caps: Capabilities, input: &[u8]) -> 
         input: input.to_vec(),
         caps,
     })
+}
+
+pub(crate) fn store_for(engine: &Engine, cfg: &SandboxConfig) -> Result<Store<HostState>> {
+    let mut store = Store::new(
+        engine,
+        HostState::new(Capabilities::tool_default(), cfg.memory_limit_bytes),
+    );
+    store.limiter(|s| &mut s.limits);
+    store.set_fuel(cfg.fuel)?;
+    store.set_epoch_deadline(cfg.epoch_deadline);
+    Ok(store)
+}
+
+pub(crate) fn call_run(
+    store: &mut Store<HostState>,
+    instance: Instance,
+    input: &[u8],
+) -> Result<()> {
+    let memory = instance
+        .get_memory(&mut *store, "memory")
+        .ok_or_else(|| Error::Sandbox("guest exported no memory".into()))?;
+    let run = instance
+        .get_typed_func::<(i32, i32), i32>(&mut *store, "run")
+        .map_err(|e| Error::Sandbox(format!("export run: {e}")))?;
+    let ptr = 64i32;
+    memory
+        .write(&mut *store, ptr as usize, input)
+        .map_err(|e| Error::Sandbox(format!("write input: {e}")))?;
+    run.call(&mut *store, (ptr, input.len() as i32))
+        .map_err(|e| Error::Sandbox(e.to_string()))?;
+    Ok(())
 }

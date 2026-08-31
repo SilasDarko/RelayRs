@@ -42,12 +42,30 @@ enum Cmd {
         #[arg(long)]
         journal: PathBuf,
     },
-    /// Run measurement suites. `resume` is the one-command resume metric set.
+    /// Run measurement suites. `resume` writes the full validation artifacts.
     Bench {
         #[arg(value_enum)]
         suite: BenchSuite,
         #[arg(long)]
         json: Option<PathBuf>,
+    },
+    /// Cross-process shm consumer. Spawned by `bench resume`, not a user command.
+    #[command(hide = true, name = "ipc-worker")]
+    IpcWorker {
+        #[arg(long)]
+        ring: PathBuf,
+        #[arg(long)]
+        ready: PathBuf,
+        #[arg(long)]
+        samples: PathBuf,
+        #[arg(long)]
+        payload: usize,
+        #[arg(long)]
+        count: u32,
+        #[arg(long)]
+        slot_bytes: usize,
+        #[arg(long)]
+        slots: usize,
     },
     /// Submit a batch to Ray if reachable, otherwise run locally.
     Ray {
@@ -145,69 +163,33 @@ fn run() -> relayrs::Result<()> {
                     if let Some(path) = json {
                         std::fs::write(path, serde_json::to_vec_pretty(&report)?)?;
                     } else {
-                        // Always also emit JSON next to the text so resume
-                        // numbers are machine-readable from one command.
-                        std::fs::write("resume-report.json", serde_json::to_vec_pretty(&report)?)?;
-                        eprintln!("wrote resume-report.json");
+                        eprintln!("wrote artifacts under {}", report.artifacts_dir);
                     }
                 }
                 BenchSuite::Sandbox => {
-                    let (p, pooling, iso) = bench::bench_wasm_cold_start(2_000)?;
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "cold_start": p,
-                            "pooling": pooling,
-                            "isolation": iso,
-                            "instantiate_only": bench::bench_wasm_instantiate(2_000)?,
-                        })
-                    );
+                    println!("{}", serde_json::to_string_pretty(&bench::wasm::run()?)?);
                 }
                 BenchSuite::Transport => {
-                    let (ow, rtt, tps) = bench::bench_shm(20_000, 64)?;
-                    let (sock, sock_tps) = bench::bench_socket(5_000)?;
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "shm_one_way": ow,
-                            "shm_rtt": rtt,
-                            "shm_msgs_per_sec": tps,
-                            "socket_rtt": sock,
-                            "socket_msgs_per_sec": sock_tps,
-                        })
-                    );
+                    println!("{}", serde_json::to_string_pretty(&bench::transport::run()?)?);
                 }
                 BenchSuite::Context => {
-                    let (promo, evict, hot, cold, admit, persist, promote) =
-                        bench::bench_context_tiers()?;
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "promotions": promo,
-                            "evictions": evict,
-                            "hot_bytes": hot,
-                            "cold_bytes": cold,
-                            "admit_hot": admit,
-                            "persist_cold": persist,
-                            "promote": promote,
-                        })
-                    );
+                    println!("{}", serde_json::to_string_pretty(&bench::tiering::run()?)?);
                 }
                 BenchSuite::Replay => {
-                    let (ev, wall, virt_h, speedup) = bench::bench_replay_48h()?;
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "events": ev,
-                            "wall_sec": wall,
-                            "virt_hours": virt_h,
-                            "speedup": speedup,
-                        })
-                    );
+                    println!("{}", serde_json::to_string_pretty(&bench::replay::run()?)?);
                 }
             }
             Ok(())
         }
+        Cmd::IpcWorker {
+            ring,
+            ready,
+            samples,
+            payload,
+            count,
+            slot_bytes,
+            slots,
+        } => bench::ipc_worker(ring, ready, samples, payload, count, slot_bytes, slots),
         Cmd::Ray {
             endpoint,
             agents,

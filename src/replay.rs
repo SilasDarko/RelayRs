@@ -328,6 +328,138 @@ pub fn synthesize_session(
     Ok(total_ticks)
 }
 
+/// Append ticks until the journal contains at least `target_events` records.
+/// Virtual time advances by `tick_every` per agent-tick; it is **not** wall time.
+pub fn synthesize_n_events(
+    path: &Path,
+    agents: u32,
+    target_events: u64,
+    tick_every: std::time::Duration,
+) -> Result<SynthesizeReport> {
+    let mut writer = JournalWriter::create(path)?;
+    let session = SessionId::new();
+    writer.append(&TraceEvent::SessionStart {
+        session: session.0,
+        started_unix_ns: now_ns(),
+    })?;
+    let agents = agents.max(1);
+    let mut virt_ns = 0u64;
+    let mut total_ticks = 0u64;
+    let mut tick = 0u64;
+    while writer.events < target_events {
+        for agent in 1..=agents {
+            if writer.events >= target_events {
+                break;
+            }
+            writer.append(&TraceEvent::TickStart {
+                agent,
+                tick,
+                virt_ns,
+            })?;
+            let seed = tick.wrapping_mul(6364136223846793005).wrapping_add(agent as u64);
+            writer.append(&TraceEvent::Sampling {
+                agent,
+                seed,
+                model: "mock-relayrs".into(),
+                prompt_hash: seed ^ 0x9E3779B97F4A7C15,
+            })?;
+            writer.append(&TraceEvent::Decision {
+                agent,
+                kind: match seed % 3 {
+                    0 => DecisionKind::CallTool,
+                    1 => DecisionKind::SendMessage,
+                    _ => DecisionKind::Speak,
+                },
+                detail: seed,
+            })?;
+            match seed % 3 {
+                0 => {
+                    writer.append(&TraceEvent::ToolInvoke {
+                        agent,
+                        tool: "echo".into(),
+                        input_hash: seed,
+                        result_hash: seed ^ 0xA5A5A5A5A5A5A5A5,
+                        fuel_used: 1_000,
+                        instantiate_ns: 1_000,
+                    })?;
+                }
+                1 => {
+                    let dst = if agent == agents { 1 } else { agent + 1 };
+                    writer.append(&TraceEvent::Message {
+                        id: MsgId::new().0,
+                        src: agent,
+                        dst,
+                        seq: tick,
+                        payload_hash: seed,
+                    })?;
+                }
+                _ => {
+                    writer.append(&TraceEvent::Retrieval {
+                        agent,
+                        query_hash: seed,
+                        hits: vec![seed & 0xFFFF],
+                    })?;
+                }
+            }
+            virt_ns += tick_every.as_nanos() as u64 / agents as u64;
+            writer.append(&TraceEvent::TickEnd {
+                agent,
+                tick,
+                virt_ns,
+            })?;
+            total_ticks += 1;
+        }
+        tick += 1;
+    }
+    writer.append(&TraceEvent::SessionEnd {
+        ticks: total_ticks,
+        events: writer.events + 1,
+    })?;
+    writer.flush()?;
+    let bytes = std::fs::metadata(path)?.len();
+    Ok(SynthesizeReport {
+        events: writer.events,
+        ticks: total_ticks,
+        virt_span_ns: virt_ns,
+        bytes,
+    })
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct SynthesizeReport {
+    pub events: u64,
+    pub ticks: u64,
+    pub virt_span_ns: u64,
+    pub bytes: u64,
+}
+
+pub fn journal_sha256(path: &Path) -> Result<String> {
+    use sha2::{Digest, Sha256};
+    let bytes = std::fs::read(path)?;
+    let digest = Sha256::digest(&bytes);
+    Ok(digest.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+/// Fold recorded hashes into a checksum the replay harness can compare
+/// across two walks of the same journal.
+pub fn event_fingerprint(events: &[TraceEvent]) -> u64 {
+    let mut h = 0xcbf29ce484222325u64;
+    for ev in events {
+        let piece = match ev {
+            TraceEvent::Sampling { seed, prompt_hash, .. } => seed ^ prompt_hash,
+            TraceEvent::ToolInvoke { input_hash, result_hash, .. } => input_hash ^ result_hash,
+            TraceEvent::Message { id, seq, payload_hash, .. } => id ^ seq ^ payload_hash,
+            TraceEvent::Retrieval { query_hash, .. } => *query_hash,
+            TraceEvent::TickEnd { tick, virt_ns, .. } => tick ^ virt_ns,
+            TraceEvent::SessionEnd { ticks, events } => ticks ^ events,
+            _ => 1,
+        };
+        h ^= piece;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
 pub fn now_ns() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)

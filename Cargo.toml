@@ -30,11 +30,13 @@ toml = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
 ureq = { version = "2.12", features = ["json"] }
+wat = "1"
 wasmtime = { version = "26.0.1", default-features = false, features = ["cranelift", "pooling-allocator", "runtime", "wat"] }
 
 [dev-dependencies]
 tempfile = "3.14"
 serde_json = "1.0"
+libc = "0.2"
 
 [[bin]]
 name = "relayrs"

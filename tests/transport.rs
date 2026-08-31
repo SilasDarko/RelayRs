@@ -71,3 +71,17 @@ fn socket_baseline_round_trip() {
     assert_eq!(got.payload, b"socket");
     assert_eq!(got.msg_id.0, 7);
 }
+
+#[test]
+fn file_backed_open_sees_producer_writes() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("ring.bin");
+    let mut cfg = TransportConfig::default();
+    cfg.slot_bytes = 128;
+    cfg.slots_per_queue = 16;
+    let prod = ShmQueue::create_file(&path, &cfg, Arc::new(Metrics::new())).unwrap();
+    let cons = ShmQueue::open_file(&path, &cfg, Arc::new(Metrics::new())).unwrap();
+    prod.push(&env(1, b"ipc"), 1_000_000).unwrap();
+    let got = cons.pop().expect("cross-map pop");
+    assert_eq!(got.payload, b"ipc");
+}
