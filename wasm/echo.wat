@@ -1,0 +1,10 @@
+(module
+  (import "relay" "host_log" (func $host_log (param i32 i32)))
+  (import "relay" "host_emit" (func $host_emit (param i32 i32) (result i32)))
+  (import "relay" "host_clock" (func $host_clock (result i64)))
+  (memory (export "memory") 1)
+  (func (export "run") (param $ptr i32) (param $len i32) (result i32)
+    (call $host_log (local.get $ptr) (local.get $len))
+    (drop (call $host_clock))
+    (call $host_emit (local.get $ptr) (local.get $len)))
+)

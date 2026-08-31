@@ -1,0 +1,2 @@
+[alias]
+resume = ["run", "--release", "--bin", "relayrs", "--", "bench", "resume"]

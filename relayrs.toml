@@ -1,0 +1,32 @@
+[sandbox]
+memory_limit_bytes = 2097152
+fuel = 5000000
+pooling = true
+pool_instances = 128
+
+[context]
+hot_quota_per_agent_bytes = 2097152
+global_hot_quota_bytes = 268435456
+cold_dir = ".relayrs/cold"
+policy = "lru"
+max_agents = 64
+
+[transport]
+slot_bytes = 1024
+slots_per_queue = 1024
+backpressure_ns = 1000000
+
+[isolation]
+mode = "deny_dangerous"
+
+[infer]
+backend = "mock"
+model = "mock-relayrs"
+default_seed = 1
+
+[replay]
+journal_path = ".relayrs/session.journal"
+mode = "inject"
+
+[observe]
+json_logs = false
