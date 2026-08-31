@@ -64,7 +64,24 @@ Or `cargo bench --bench sandbox` (and `transport`, `context`, `replay`).
 cargo test
 ```
 
-## Interpreting pass/miss
+## Example observation
+
+One release run on a 4-vCPU Linux VM (not a claim about your hardware):
+
+```
+wasm cold-start   p50=0.7us p95=0.8us p99=1.1us  pooling=true
+shm one-way       p50=638ns p95=818ns p99=1871ns
+shm RTT           p50=1069ns p95=1146ns p99=1192ns
+shm throughput    3075185 msgs/sec
+socket RTT        p50=11031ns p95=13855ns p99=14127ns
+socket throughput 523915 msgs/sec
+concurrent agents 64  rss=80548 KiB  oom=false
+replay            233282 events, 0.018s wall, 48.00h virt
+```
+
+Re-run the command on the machine you care about. Do not copy these
+figures into a resume as if they were measured there.
+
 
 The resume table prints `[pass]` or `[miss]` against the targets above.
 A miss is an observation, not a test failure. Hardware, cgroup CPU

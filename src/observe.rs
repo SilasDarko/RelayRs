@@ -13,7 +13,11 @@ use std::sync::Arc;
 use tracing_subscriber::{fmt, EnvFilter};
 
 pub fn init_tracing(json: bool) {
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
+    init_tracing_with("info", json);
+}
+
+pub fn init_tracing_with(default_filter: &str, json: bool) {
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default_filter));
     let builder = fmt().with_env_filter(filter).with_target(true);
     if json {
         let _ = builder.json().try_init();

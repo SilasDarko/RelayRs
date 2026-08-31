@@ -137,7 +137,7 @@ fn run() -> relayrs::Result<()> {
             Ok(())
         }
         Cmd::Bench { suite, json } => {
-            observe::init_tracing(false);
+            observe::init_tracing_with("warn", false);
             match suite {
                 BenchSuite::Resume => {
                     let report = bench::run_resume()?;
